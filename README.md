@@ -10,4 +10,4 @@ This mod converts the game into a hide and seek gamemode.
 - When there is only 1 hider left, the ship will start to leave early, (as if spectators have voted on leaving early) and if the seeker fails to find the last hider, the hiders win. (Can be turned off via config)
 - The map can be randomized in the terminal using the command 'random' (works only for vanilla maps)
 
-## Code by Tibnan
+### Code by [Tibnan](https://github.com/Tibnan) & [Zye](https://github.com/bence056)
