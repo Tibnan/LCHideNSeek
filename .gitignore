@@ -1,0 +1,5 @@
+.vs/
+.idea/
+*.DotSettings.user
+LCHideAndSeekMod/bin/*
+LCHideAndSeekMod/obj/*

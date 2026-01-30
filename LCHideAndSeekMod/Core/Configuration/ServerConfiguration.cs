@@ -1,0 +1,298 @@
+﻿using System;
+using LCHideAndSeekMod.Enums;
+using Unity.Netcode;
+
+namespace LCHideAndSeekMod.Core.Configuration
+{
+    public class ServerConfiguration : INetworkSerializable
+    {
+        public ServerConfiguration()
+        {
+            
+        }
+        
+        private bool startShipEarly;
+        private bool canSeekerDie;
+        private bool letSeekerSwitchCam;
+        private bool useCustomSuits;
+        private bool spawnTPMines;
+        private bool chanceBasedSeeker;
+        private bool canKeysLockDoors;
+        private bool statsEnabled;
+        private bool disguiseEnabled;
+        
+        private int doorHitsRequired;
+
+        private SeekerWeapon seekerWeapon;
+        private GamemodeOption gamemodeOption;
+        private Suit seekerSuit;
+        private Suit hiderSuit;
+
+        //private bool startShipEarly = true;
+        //private bool canSeekerDie = true;
+        //private bool letSeekerSwitchCam = false;
+        //private bool useCustomSuits = true;
+        //private bool spawnTPMines = true;
+        //private bool chanceBasedSeeker = true;
+        //private bool canKeysLockDoors = true;
+        //private int doorHitsRequired = 3;
+
+        //private SeekerWeapon seekerWeapon = SeekerWeapon.Shotgun;
+        //private GamemodeOption gamemodeOption = GamemodeOption.InstantWeapon;
+        //private Suit seekerSuit = Suit.Purple;
+        //private Suit hiderSuit = Suit.Orange;
+
+        public ServerConfiguration(bool startShipEarly = true,
+                                   bool canSeekerDie = true,
+                                   bool letSeekerSwitchCams = false,
+                                   bool useCustomSuits = true,
+                                   bool spawnTPMines = true,
+                                   bool chanceBasedSeeker = true,
+                                   bool canKeysLockDoors = true,
+                                   int doorHitsRequired = 3,
+                                   SeekerWeapon seekerWeapon = SeekerWeapon.Shotgun,
+                                   GamemodeOption gamemodeOption = GamemodeOption.InstantWeapon,
+                                   Suit seekerSuit = Suit.Purple,
+                                   Suit hiderSuit = Suit.Orange,
+                                   bool statsEnabled = false,
+                                   bool disguiseEnabled = true)
+        {
+            this.startShipEarly = startShipEarly;
+            this.canSeekerDie = canSeekerDie;
+            this.letSeekerSwitchCam = letSeekerSwitchCams;
+            this.useCustomSuits = useCustomSuits;
+            this.spawnTPMines = spawnTPMines;
+            this.chanceBasedSeeker = chanceBasedSeeker;
+            this.canKeysLockDoors = canKeysLockDoors;
+            this.doorHitsRequired = doorHitsRequired;
+            this.seekerWeapon = seekerWeapon;
+            this.gamemodeOption = gamemodeOption;
+            this.seekerSuit = seekerSuit;
+            this.hiderSuit = hiderSuit;
+            this.statsEnabled = statsEnabled;
+            this.disguiseEnabled = disguiseEnabled;
+        }
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref startShipEarly);
+            serializer.SerializeValue(ref canSeekerDie);
+            serializer.SerializeValue(ref letSeekerSwitchCam);
+            serializer.SerializeValue(ref useCustomSuits);
+            serializer.SerializeValue(ref spawnTPMines);
+            serializer.SerializeValue(ref chanceBasedSeeker);
+            serializer.SerializeValue(ref canKeysLockDoors);
+            serializer.SerializeValue(ref doorHitsRequired);
+            serializer.SerializeValue(ref seekerWeapon);
+            serializer.SerializeValue(ref gamemodeOption);
+            serializer.SerializeValue(ref seekerSuit);
+            serializer.SerializeValue(ref hiderSuit);
+            serializer.SerializeValue(ref statsEnabled);
+            serializer.SerializeValue(ref disguiseEnabled);
+        }
+
+        public override string ToString()
+        {
+            return String.Format("StartShipEarly: {0}\n" +
+                                 "CanSeekerDie: {1}\n" +
+                                 "LetSeekerSwitchCam: {2}\n" +
+                                 "UseCustomSuits: {3}\n" +
+                                 "SpawnTPMines: {4}\n" +
+                                 "ChanceBasedSeeker: {5}\n" +
+                                 "CanKeysLockDoors: {6}\n" +
+                                 "DoorHitsRequired: {7}\n" +
+                                 "SeekerWeapon: {8}\n" +
+                                 "GamemodeOption: {9}\n" +
+                                 "SeekerSuit: {10}\n" +
+                                 "HiderSuit: {11}\n" +
+                                 "StatsEnabled: {12}\n" +
+                                 "DisguiseEnabled: {13}", this.startShipEarly,
+                                                       this.canSeekerDie, 
+                                                       this.letSeekerSwitchCam,
+                                                       this.useCustomSuits,
+                                                       this.spawnTPMines,
+                                                       this.chanceBasedSeeker,
+                                                       this.canKeysLockDoors,
+                                                       this.doorHitsRequired,
+                                                       this.seekerWeapon,
+                                                       this.gamemodeOption,
+                                                       this.seekerSuit,
+                                                       this.hiderSuit,
+                                                       this.statsEnabled,
+                                                       this.disguiseEnabled);
+        }
+
+        public int NetworkSize
+        {
+            get { return sizeof(bool) * 9 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2; }
+        }
+
+        public bool StartShipEarly
+        {
+            get { return this.startShipEarly; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.startShipEarly = value;
+                }
+            }
+        }
+
+        public bool CanSeekerDie
+        {
+            get { return this.canSeekerDie; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.canSeekerDie = value;
+                }
+            }
+        }
+
+        public bool LetSeekerSwitchCam
+        {
+            get { return this.letSeekerSwitchCam; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.letSeekerSwitchCam = value;
+                }
+            }
+        }
+
+        public bool UseCustomSuits
+        {
+            get { return this.useCustomSuits; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.useCustomSuits = value;
+                }
+            }
+        }
+
+        public Suit SeekerSuit
+        {
+            get { return this.seekerSuit; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.seekerSuit = value;
+                }
+            }
+        }
+
+        public Suit HiderSuit
+        {
+            get { return this.hiderSuit; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.hiderSuit = value;
+                }
+            }
+        }
+
+        public bool SpawnTPMines
+        {
+            get { return this.spawnTPMines; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.spawnTPMines = value;
+                }
+            }
+        }
+
+        public bool ChanceBasedSeeker
+        {
+            get { return this.chanceBasedSeeker; }
+            set
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                { 
+                    this.chanceBasedSeeker = value; 
+                }
+            }
+        }
+
+        public int DoorHits
+        {
+            get { return this.doorHitsRequired; }
+            set
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.doorHitsRequired = value;
+                }
+            }
+        }
+
+        public bool DoorLockEnabled
+        {
+            get { return this.canKeysLockDoors; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.canKeysLockDoors = value;
+                }
+            }
+        }
+
+        public SeekerWeapon SeekerWeapon
+        {
+            get { return this.seekerWeapon; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.seekerWeapon = value;
+                }
+            }
+        }
+
+        public GamemodeOption GamemodeOption
+        {
+            get { return this.gamemodeOption; }
+            set 
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.gamemodeOption = value;
+                }
+            }
+        }
+
+        public bool StatsEnabled
+        {
+            get { return this.statsEnabled; }
+            set
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.statsEnabled = value;
+                }
+            }
+        }
+
+        public bool DisguiseEnabled
+        {
+            get { return this.disguiseEnabled; }
+            set
+            {
+                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                {
+                    this.disguiseEnabled = value;
+                }
+            }
+        }
+    }
+}
