@@ -133,7 +133,7 @@ namespace LCHideAndSeekMod.Core.Configuration
                 ConfigProcessor.Config.StartDelayedSync();
             };
 
-            var disguiseConfig = ModConfig.Bind<bool>("Gameplay", "Disguising", true, "Enable hiders the ability to disguise themselves as items using the key H.");
+            var disguiseConfig = ModConfig.Bind<bool>("Gameplay", "Disguising", true, "Enables hiders the ability to disguise themselves as items using the key H.");
             disguiseConfig.SettingChanged += (sender, args) =>
             {
                 Config.ServerConfig.DisguiseEnabled = disguiseConfig.Value;

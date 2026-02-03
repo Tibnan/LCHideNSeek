@@ -9,12 +9,13 @@ using UnityEngine;
 namespace LCHideAndSeekMod
 {
     [BepInPlugin(Guid, modName, Version)]
-    [BepInDependency("ainavt.lc.lethalconfig")]
+    [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency("me.swipez.melonloader.morecompany", BepInDependency.DependencyFlags.SoftDependency)]
     public class ModBase : BaseUnityPlugin
     {
         public const string Guid = "Tibnan.LCHideAndSeekMod";
         private const string modName = "LCHideAndSeekMod";
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 
         public static ManualLogSource mls;
 

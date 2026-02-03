@@ -1,14 +1,10 @@
 ﻿using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using LCHideAndSeekMod.Core;
-using System.Runtime.CompilerServices;
 using GameNetcodeStuff;
-using System;
 using System.Linq;
 using Unity.Netcode;
-using BepInEx;
 using System.Reflection;
-using System.Net.Configuration;
 using System.Text;
 using TMPro;
 

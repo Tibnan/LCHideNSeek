@@ -4,6 +4,7 @@
 - Added the ability for seekers to disguise themselves as scrap items. This can be toggled on/off in the configuration.
 - Compatibility with More Company cosmetics, they now hide when you disguise. Note: More Company does NOT need to be installed, the mod works without it as well.
 - Updated HUD to show disguise status. This includes some resizing of the panel.
+- Changed the default configuration file name and location to use the plugin location.
 
 # Lethal Company Hide n Seek 1.2.0
 - Added the ability for shotguns to be able to break doors. Hits can be configured in the config.

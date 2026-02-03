@@ -220,18 +220,23 @@ namespace LCHideAndSeekMod.Core
             player.thisPlayerModelLOD1.enabled = enable;
             player.thisPlayerModelLOD2.enabled = enable;
             player.playerBetaBadgeMesh.enabled = enable;
+            player.usernameBillboardText.enabled = enable;
             player.playerBadgeMesh.gameObject.GetComponent<MeshRenderer>().enabled = enable;
 
             if (ModBase.MoreCompanyPresent)
             {
-                if (player.transform.Find("ScavengerModel")
-                                    .Find("metarig")
-                                    .gameObject
-                                    .HasComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
-                {
-                    cosmetic.enabled = enable;
-                }
-                   
+                SetMCMeshes(enable);
+            }
+        }
+
+        private void SetMCMeshes(bool enable)
+        {
+            if (player.transform.Find("ScavengerModel")
+                .Find("metarig")
+                .gameObject
+                .HasComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
+            {
+                cosmetic.enabled = enable;
             }
         }
 

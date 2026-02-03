@@ -1,6 +1,4 @@
-﻿using GameNetcodeStuff;
-using HarmonyLib;
-using LCHideAndSeekMod.Core;
+﻿using HarmonyLib;
 using System.Text.RegularExpressions;
 
 namespace LCHideAndSeekMod.Patches

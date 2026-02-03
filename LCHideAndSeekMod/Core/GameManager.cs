@@ -49,10 +49,6 @@ namespace LCHideAndSeekMod.Core
                             if (x.disconnectedMidGame) this.activePlayers.Remove(x);
 
                             return x.isPlayerDead || x.disconnectedMidGame;
-
-                            //bool flag = x.isPlayerDead || x.disconnectedMidGame;
-                            //if (flag) this.activePlayers.Remove(x);
-                            //return flag;
                         });
 
                         if (this.seeker.isPlayerDead || this.seeker.disconnectedMidGame)
@@ -440,7 +436,10 @@ namespace LCHideAndSeekMod.Core
             {
                 if (player != null && !player.isPlayerDead)
                 {
-                    player.AsHNSPlayer().SetUndisguised();
+                    if (NetworkManager.Singleton.IsServer)
+                    {
+                        player.AsHNSPlayer().SetUndisguised();   
+                    }
                     player.DropAllHeldItems();
                     player.TeleportPlayer(StartOfRound.Instance.playerSpawnPositions[(int)player.playerClientId].position, false);
                 }

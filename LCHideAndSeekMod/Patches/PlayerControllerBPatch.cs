@@ -6,7 +6,6 @@ using LCHideAndSeekMod.Core.Configuration;
 using System.Reflection;
 using LCHideAndSeekMod.Enums;
 using LCHideAndSeekMod.Extensions;
-using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
