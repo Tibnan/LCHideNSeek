@@ -149,6 +149,7 @@ namespace LCHideAndSeekMod.Patches
                     {
                         if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
                         {
+                            item.grabbable = false;
                             hnsPlayer.SetDisguised(item);
                         }
                     }    

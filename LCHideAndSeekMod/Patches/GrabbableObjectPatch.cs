@@ -14,12 +14,7 @@ namespace LCHideAndSeekMod.Patches
         {
             if (!StartOfRound.Instance.inShipPhase)
             {
-                return GameManager.Instance.Players.All(x => x.AsHNSPlayer().DisguiseObject != __instance);
-
-                /*foreach (PlayerControllerB player in GameManager.Instance.Players)
-                {
-                    return player.AsHNSPlayer().DisguiseObject != __instance;
-                }*/
+                return GameManager.Instance.Hiders.All(x => x.AsHNSPlayer().DisguiseObject != __instance);
             }
             return true;
         }
