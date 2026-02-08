@@ -45,7 +45,7 @@ namespace LCHideAndSeekMod.Core
             if (!this.IsDisguised)
             {
                 FastBufferWriter writer = new FastBufferWriter(sizeof(ulong) * 2, Allocator.Temp, -1);
-                writer.WriteValueSafe<ulong>(player.actualClientId);
+                writer.WriteValueSafe<ulong>(player.playerClientId);
                 writer.WriteValueSafe<ulong>(disguise.NetworkObjectId);
                 if (NetworkManager.Singleton.IsServer)
                 {
@@ -86,7 +86,7 @@ namespace LCHideAndSeekMod.Core
             if (this.IsDisguised)
             {
                 FastBufferWriter writer = new FastBufferWriter(sizeof(ulong), Allocator.Temp, -1);
-                writer.WriteValueSafe<ulong>(player.actualClientId);
+                writer.WriteValueSafe<ulong>(player.playerClientId);
                 if (NetworkManager.Singleton.IsServer)
                 {
                     NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "UnDisguiseClient", writer, NetworkDelivery.Reliable);
@@ -119,7 +119,7 @@ namespace LCHideAndSeekMod.Core
         private void SetDisguiseRotationLock(bool enable)
         {
             FastBufferWriter writer = new FastBufferWriter(sizeof(ulong) + sizeof(bool), Allocator.Temp, -1);
-            writer.WriteValueSafe<ulong>(this.player.actualClientId);
+            writer.WriteValueSafe<ulong>(this.player.playerClientId);
             writer.WriteValueSafe<bool>(enable);
             if (NetworkManager.Singleton.IsServer)
             {

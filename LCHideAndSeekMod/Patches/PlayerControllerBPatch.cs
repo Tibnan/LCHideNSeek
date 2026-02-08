@@ -139,7 +139,7 @@ namespace LCHideAndSeekMod.Patches
             {
                 PlayerControllerB player = GameNetworkManager.Instance.localPlayerController;
                 HNSPlayerComponent hnsPlayer = player.AsHNSPlayer();
-            
+                
                 if (hnsPlayer.Role != PlayerRole.Seeker)
                 {
                     RaycastHit hit;

@@ -482,7 +482,11 @@ namespace LCHideAndSeekMod.Core
                 if (player.AsHNSPlayer() == null)
                 {
                     player.gameObject.AddComponent<HNSPlayerComponent>();
-                    GameManager.Instance.activePlayers.Add(player);
+
+                    if (!GameManager.Instance.activePlayers.Contains(player))
+                    {
+                        GameManager.Instance.activePlayers.Add(player);   
+                    }
                 }
             }
         }

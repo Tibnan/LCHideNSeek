@@ -38,10 +38,10 @@ namespace LCHideAndSeekMod.Patches
         }
 
         [HarmonyPatch(nameof(StartOfRound.ShipLeaveAutomatically))]
-        [HarmonyPostfix]
+        [HarmonyPrefix]
         public static void GrabShipLeaveTime(ref bool leavingOnMidnight)
         {
-            GameManager.Instance.ShipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + (leavingOnMidnight ? 0f : 0.2f), TimeOfDay.Instance.numberOfHours);
+            //GameManager.Instance.ShipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + (leavingOnMidnight ? 0f : 0.2f), TimeOfDay.Instance.numberOfHours);
             GameManager.Instance.ShipLeavingEarly = true;
         }
 
