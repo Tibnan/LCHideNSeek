@@ -232,7 +232,7 @@ namespace LCHideAndSeekMod.Patches
                 typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername });
                 return;
             }
-            else if (playerToSendID != ulong.MaxValue)
+            else if (playerToSendID != ulong.MaxValue) //yomom
             {
                 NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", playerToSendID, writer, NetworkDelivery.Reliable);
             }
