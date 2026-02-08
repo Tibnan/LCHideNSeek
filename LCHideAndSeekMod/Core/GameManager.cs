@@ -287,7 +287,7 @@ namespace LCHideAndSeekMod.Core
             PlayerControllerB player = StartOfRound.Instance.allPlayerScripts[id];
             player.AsHNSPlayer().Role = role;
 
-            ModBase.mls.LogError(player.playerUsername + " " + player.gameObject.GetComponent<HNSPlayerComponent>().Role);
+            ModBase.mls.LogInfo(player.playerUsername + " " + player.gameObject.GetComponent<HNSPlayerComponent>().Role);
 
             if (role == PlayerRole.Seeker)
             {
