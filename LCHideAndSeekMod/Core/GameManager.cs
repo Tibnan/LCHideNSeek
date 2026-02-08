@@ -217,7 +217,7 @@ namespace LCHideAndSeekMod.Core
 
             NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientRefreshPlayerComps", decoy, NetworkDelivery.Reliable);
 
-            Instance.activePlayers = StartOfRound.Instance.allPlayerScripts.ToList().FindAll(x => x.gameObject.HasComponent<HNSPlayerComponent>(out var _) /*x.gameObject.GetComponent<HNSPlayerComponent>() != null*/);
+            Instance.activePlayers = StartOfRound.Instance.allPlayerScripts.ToList().FindAll(x => GameObjectExtensions.TryGetComponent<HNSPlayerComponent>(x.gameObject, out var _) /*x.gameObject.GetComponent<HNSPlayerComponent>() != null*/);
 
             foreach (PlayerControllerB player in GameManager.Instance.activePlayers)
             {

@@ -147,7 +147,7 @@ namespace LCHideAndSeekMod.Patches
                         hit.collider.gameObject.layer != 8 &&
                         hit.collider.tag == "PhysicsProp")
                     {
-                        if (hit.collider.gameObject.HasComponent<GrabbableObject>(out GrabbableObject item) && item.grabbable)
+                        if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
                         {
                             hnsPlayer.SetDisguised(item);
                         }

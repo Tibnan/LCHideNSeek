@@ -215,12 +215,15 @@ namespace LCHideAndSeekMod.Core
             player.thisPlayerModel.enabled = enable;
             if (GameNetworkManager.Instance.localPlayerController == this.player)
             {
-                player.thisPlayerModelArms.enabled = enable;    
+                player.thisPlayerModelArms.enabled = enable;
+            }
+            else
+            {
+                player.usernameBillboardText.enabled = enable;
             }
             player.thisPlayerModelLOD1.enabled = enable;
             player.thisPlayerModelLOD2.enabled = enable;
             player.playerBetaBadgeMesh.enabled = enable;
-            player.usernameBillboardText.enabled = enable;
             player.playerBadgeMesh.gameObject.GetComponent<MeshRenderer>().enabled = enable;
 
             if (ModBase.MoreCompanyPresent)
@@ -231,12 +234,15 @@ namespace LCHideAndSeekMod.Core
 
         private void SetMCMeshes(bool enable)
         {
-            if (player.transform.Find("ScavengerModel")
+            if (player.transform
+                .Find("ScavengerModel")
                 .Find("metarig")
-                .gameObject
-                .HasComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
+                .gameObject.TryGetComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
             {
-                cosmetic.enabled = enable;
+                foreach (CosmeticInstance instance in cosmetic.spawnedCosmetics)
+                {
+                    instance.gameObject.SetActive(enable);
+                }
             }
         }
 
