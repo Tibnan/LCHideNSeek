@@ -90,7 +90,7 @@ namespace LCHideAndSeekMod.Core
             this.shipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + 0.2f, TimeOfDay.Instance.numberOfHours);
 
             FastBufferWriter writer = new FastBufferWriter(4, Unity.Collections.Allocator.Temp, -1);
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RecalcTime", this.seeker.playerClientId, writer, NetworkDelivery.Reliable);
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RecalcTime", this.seeker.actualClientId, writer, NetworkDelivery.Reliable); //seeker.playerClientId
             this.shipLeavingEarly = true;
         }
 

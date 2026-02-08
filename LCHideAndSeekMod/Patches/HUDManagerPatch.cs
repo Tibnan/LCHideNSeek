@@ -152,7 +152,7 @@ namespace LCHideAndSeekMod.Patches
                     writer.WriteValueSafe(playerToSend.playerClientId);
                     if (NetworkManager.Singleton.IsServer)
                     {
-                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", playerToSend.playerClientId, writer, NetworkDelivery.Reliable);
+                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", playerToSend.actualClientId, writer, NetworkDelivery.Reliable);
                     }
                     else
                     {
