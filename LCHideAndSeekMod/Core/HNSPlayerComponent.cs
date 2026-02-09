@@ -47,7 +47,7 @@ namespace LCHideAndSeekMod.Core
             if (!player.isPlayerDead && this.IsDisguised)
             {
                 this.disguise.targetFloorPosition = player.transform.position;
-                this.disguise.transform.position = player.transform.position;
+                this.disguise.transform.position = player.transform.position + Vector3.up * this.disguise.itemProperties.verticalOffset;
 
                 if (!this.disguiseLocked)
                 {
