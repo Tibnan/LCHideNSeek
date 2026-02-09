@@ -124,6 +124,7 @@
     <Compile Include="Enums\GameState.cs" />
     <Compile Include="Enums\SeekerWeapon.cs" />
     <Compile Include="Enums\Suit.cs" />
+    <Compile Include="Enums\WhisperFailReason.cs" />
     <Compile Include="Extensions\GameObjectExtensions.cs" />
     <Compile Include="Extensions\PlayerControllerBExtensions.cs" />
     <Compile Include="Patches\GameNetworkManagerPatch.cs" />
