@@ -19,7 +19,7 @@ namespace LCHideAndSeekMod.Patches
         {
             if (!ConfigProcessor.Config.SpawnTPMines) return;
 
-            if (NetworkManager.Singleton.IsServer && !HNSValues.TPMines.Contains(__instance.NetworkObjectId) /*&& new System.Random().Next(1, 3) == 2*/)
+            if (NetworkManager.Singleton.IsServer && !HNSValues.TPMines.Contains(__instance.NetworkObjectId) && new System.Random().Next(1, 3) == 2)
             {
                 GameObject mine = GameObject.Instantiate<GameObject>(ModBase.TPMine, __instance.transform.position, Quaternion.identity);
                 mine.GetComponentInChildren<NetworkObject>().Spawn(true);
@@ -31,6 +31,8 @@ namespace LCHideAndSeekMod.Patches
                 Landmine tpMine = mine.GetComponentInChildren<Landmine>();
 
                 tpMine.mineAnimator.speed *= 10;
+                tpMine.mineAudio.volume = 0.3F;
+                tpMine.mineFarAudio.volume = 0.3F;
 
                 FastBufferWriter writer = new FastBufferWriter(sizeof(ulong), Unity.Collections.Allocator.Temp, -1);
                 writer.WriteValueSafe<ulong>(tpMine.NetworkObjectId);
@@ -85,6 +87,8 @@ namespace LCHideAndSeekMod.Patches
             Landmine mine = NetworkManager.Singleton.SpawnManager.SpawnedObjects[id].gameObject.GetComponentInChildren<Landmine>();
 
             mine.mineAnimator.speed *= 10;
+            mine.mineAudio.volume = 0.3F;
+            mine.mineFarAudio.volume = 0.3F;
 
             HNSValues.TPMines.Add(mine.NetworkObjectId);
         }
