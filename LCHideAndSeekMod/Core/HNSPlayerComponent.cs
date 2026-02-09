@@ -201,7 +201,10 @@ namespace LCHideAndSeekMod.Core
             {
                 foreach (CosmeticInstance instance in cosmetic.spawnedCosmetics)
                 {
-                    instance.gameObject.SetActive(enable);
+                    foreach (MeshRenderer component in instance.gameObject.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        component.enabled = enable;
+                    }
                 }
             }
         }

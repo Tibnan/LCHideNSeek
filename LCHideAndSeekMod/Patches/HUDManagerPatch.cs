@@ -43,12 +43,12 @@ namespace LCHideAndSeekMod.Patches
 
             PlayerControllerB playerSending = StartOfRound.Instance.allPlayerScripts.FirstOrDefault(x => x.playerClientId == sender);
 
-            typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { receiver == ulong.MaxValue ? msg : "/w" + msg, playerSending.playerUsername });
+            typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { receiver == ulong.MaxValue ? msg : "/w" + msg, playerSending.playerUsername, playerSending.playerClientId, false });
         }
 
         [HarmonyPatch("AddChatMessage")]
         [HarmonyPrefix]
-        public static bool StopTextChatSrv(ref string chatMessage, ref string nameOfUserWhoTyped, HUDManager __instance)
+        public static bool StopTextChatSrv(ref string chatMessage, ref string nameOfUserWhoTyped, ref int playerWhoSent, ref bool dontRepeat, HUDManager __instance)
         {
             if (!StartOfRound.Instance.inShipPhase && GameNetworkManager.Instance.localPlayerController.GetComponent<HNSPlayerComponent>()?.Role == PlayerRole.Seeker) return false;
 
@@ -120,7 +120,7 @@ namespace LCHideAndSeekMod.Patches
                     PlayerControllerB playerToSend = null;
                     foreach (PlayerControllerB player in StartOfRound.Instance.allPlayerScripts)
                     {
-                        if (player.playerUsername.ToLower().Contains(name))
+                        if (player.playerUsername.ToLower().Contains(name.ToLower()))
                         {
                             playerToSend = player;
                             break;
@@ -136,7 +136,7 @@ namespace LCHideAndSeekMod.Patches
 
                     if (playerToSend == GameNetworkManager.Instance.localPlayerController)
                     {
-                        typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, playerSending.playerUsername });
+                        typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, playerSending.playerUsername, playerSending.playerClientId, false });
                         return false; //?
                     }
 
@@ -179,7 +179,7 @@ namespace LCHideAndSeekMod.Patches
                         NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RequestRemoteMsgAddFromServer", 0UL, writer, NetworkDelivery.Reliable);
                     }
 
-                    typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { chatMessage, playerSending.playerUsername });
+                    typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { chatMessage, playerSending.playerUsername, playerSending.playerClientId, false });
                 }
             }
 
@@ -229,7 +229,7 @@ namespace LCHideAndSeekMod.Patches
 
             if ((playerSendingID == GameNetworkManager.Instance.localPlayerController.playerClientId) || playerToSendID == GameNetworkManager.Instance.localPlayerController.playerClientId)
             {
-                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername });
+                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername, playerSendingID, false });
                 return;
             }
             else if (playerToSendID != ulong.MaxValue) //yomom
@@ -238,7 +238,7 @@ namespace LCHideAndSeekMod.Patches
             }
             else
             {
-                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername });
+                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername, playerSendingID, false });
 
                 NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", writer, NetworkDelivery.Reliable);
             }
