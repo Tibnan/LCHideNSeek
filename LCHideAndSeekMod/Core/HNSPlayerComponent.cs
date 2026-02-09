@@ -241,7 +241,7 @@ namespace LCHideAndSeekMod.Core
                 }
             }
 
-            ModBase.mls.LogError(String.Format("Got {0} audio clips associated with {1}.", clips.Count, grabbableObject.itemProperties.itemName));
+            ModBase.mls.LogInfo(String.Format("Got {0} audio clips associated with {1}.", clips.Count, grabbableObject.itemProperties.itemName));
             return clips;
         }
 

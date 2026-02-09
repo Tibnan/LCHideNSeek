@@ -6,7 +6,7 @@ namespace LCHideAndSeekMod.Core.Configuration
 {
     public class ServerConfiguration : INetworkSerializable
     {
-        private static readonly Func<bool> CanChangeSetting = () => { return CanChangeSetting(); };
+        private static readonly Func<bool> CanChangeSetting = () => { return GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer); };
         
         public ServerConfiguration()
         {
@@ -94,6 +94,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             serializer.SerializeValue(ref hiderSuit);
             serializer.SerializeValue(ref statsEnabled);
             serializer.SerializeValue(ref disguiseEnabled);
+            serializer.SerializeValue(ref teleportToEntrance);
         }
 
         public override string ToString()
@@ -111,7 +112,8 @@ namespace LCHideAndSeekMod.Core.Configuration
                                  "SeekerSuit: {10}\n" +
                                  "HiderSuit: {11}\n" +
                                  "StatsEnabled: {12}\n" +
-                                 "DisguiseEnabled: {13}", this.startShipEarly,
+                                 "DisguiseEnabled: {13}\n" +
+                                 "TpToEntrance: {14}", this.startShipEarly,
                                                        this.canSeekerDie, 
                                                        this.letSeekerSwitchCam,
                                                        this.useCustomSuits,
@@ -124,12 +126,13 @@ namespace LCHideAndSeekMod.Core.Configuration
                                                        this.seekerSuit,
                                                        this.hiderSuit,
                                                        this.statsEnabled,
-                                                       this.disguiseEnabled);
+                                                       this.disguiseEnabled,
+                                                       this.teleportToEntrance);
         }
 
         public int NetworkSize
         {
-            get { return sizeof(bool) * 9 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2; }
+            get { return sizeof(bool) * 10 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2; }
         }
 
         public bool StartShipEarly
