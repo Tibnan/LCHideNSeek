@@ -98,6 +98,7 @@ namespace LCHideAndSeekMod.Patches
             return (comp.Role == PlayerRole.Hider) || (comp.Role == PlayerRole.Seeker && ConfigProcessor.Config.CanSeekerDie);
             //return ConfigProcessor.Config.CanSeekerDie;
         }
+        
         private static void OnDiscard(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled || holdCompleted)
@@ -115,7 +116,7 @@ namespace LCHideAndSeekMod.Patches
             }  
         }
 
-        public static void LockDisguiseRotation(InputAction.CallbackContext context)
+        private static void LockDisguiseRotation(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled) return;
             
@@ -127,7 +128,7 @@ namespace LCHideAndSeekMod.Patches
             }
         }
         
-        public static void OnItemGrab(InputAction.CallbackContext context)
+        private static void OnItemGrab(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled || holdCompleted)
             {
@@ -157,6 +158,14 @@ namespace LCHideAndSeekMod.Patches
             }
         }
 
+        private static void PlayTauntAudio(InputAction.CallbackContext ctx)
+        {
+            if (!StartOfRound.Instance.inShipPhase)
+            {
+                GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().PlayRandomTaunt();
+            }
+        }
+
         private static void EditControls()
         {
             if (!controlsAdded)
@@ -170,6 +179,10 @@ namespace LCHideAndSeekMod.Patches
                 action.canceled += OnDiscard;
                 action.canceled += OnItemGrab;
                 action.performed += LockDisguiseRotation;
+
+                var tauntAction = map.AddAction("Taunt", InputActionType.Button);
+                tauntAction.AddBinding("<Keyboard>/x");
+                action.performed += PlayTauntAudio;
             
                 map.Enable();
                 controlsAdded = true;

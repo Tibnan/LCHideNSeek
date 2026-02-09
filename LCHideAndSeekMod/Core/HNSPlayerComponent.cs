@@ -1,4 +1,9 @@
-﻿using GameNetcodeStuff;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using GameNetcodeStuff;
 using LCHideAndSeekMod.Extensions;
 using MoreCompany.Cosmetics;
 using Unity.Collections;
@@ -16,12 +21,16 @@ namespace LCHideAndSeekMod.Core
         private Vector3 origRotationOffset;
         private Quaternion rotOffset;
         private bool disguiseLocked = false;
+        
+        private AudioSource disguiseTauntAudio;
+        private List<AudioClip> disguiseAudios;
 
         public PlayerControllerB player;
 
         public void Awake()
         {
             this.player = GetComponent<PlayerControllerB>();
+            this.disguiseTauntAudio = this.player.gameObject.AddComponent<AudioSource>();
         }
 
         public void Update()
@@ -65,6 +74,7 @@ namespace LCHideAndSeekMod.Core
             this.disguise = disguise;
             this.disguise.grabbable = false;
             this.origRotationOffset = this.disguise.itemProperties.rotationOffset;
+            this.disguiseAudios = this.AudiosInGrabbable(disguise);
             
             Quaternion startQ = disguise.transform.rotation;
             Quaternion forwardQ = Quaternion.FromToRotation(player.transform.forward, disguise.transform.forward);
@@ -246,6 +256,39 @@ namespace LCHideAndSeekMod.Core
             }
         }
 
+        private List<AudioClip> AudiosInGrabbable(GrabbableObject grabbableObject)
+        {
+            List<AudioClip> clips = new List<AudioClip>();
+
+            Type type = grabbableObject.GetType();
+
+            foreach (var field in type.GetFields(BindingFlags.Public
+                                                        | BindingFlags.NonPublic
+                                                        | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(AudioClip))
+                {
+                    AudioClip clip = field.GetValue(grabbableObject) as AudioClip;
+
+                    if (clip != null)
+                    {
+                        clips.Add(clip);
+                    }
+                }
+            }
+
+            ModBase.mls.LogError(String.Format("Got {0} audio clips associated with {1}.", clips.Count, grabbableObject.itemProperties.itemName));
+            return clips;
+        }
+
+        public void PlayRandomTaunt()
+        {
+            if (this.IsDisguised && this.DisguiseHasAudio)
+            {
+                this.disguiseTauntAudio.PlayOneShot(this.disguiseAudios.ElementAt(new System.Random().Next(0, this.disguiseAudios.Count)));   
+            }
+        }
+
         public float SeekerChance
         {
             get { return this.seekerChance; }
@@ -270,6 +313,11 @@ namespace LCHideAndSeekMod.Core
         public GrabbableObject DisguiseObject
         {
             get { return this.disguise; }
+        }
+
+        public bool DisguiseHasAudio
+        {
+            get { return this.disguiseAudios.Count > 0; }
         }
     }
 }
