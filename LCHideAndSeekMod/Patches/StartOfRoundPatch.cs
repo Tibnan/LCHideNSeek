@@ -5,6 +5,7 @@ using GameNetcodeStuff;
 using UnityEngine;
 using System;
 using LCHideAndSeekMod.Core.Configuration;
+using LCHideAndSeekMod.Extensions;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -38,10 +39,10 @@ namespace LCHideAndSeekMod.Patches
         }
 
         [HarmonyPatch(nameof(StartOfRound.ShipLeaveAutomatically))]
-        [HarmonyPostfix]
+        [HarmonyPrefix]
         public static void GrabShipLeaveTime(ref bool leavingOnMidnight)
         {
-            GameManager.Instance.ShipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + (leavingOnMidnight ? 0f : 0.2f), TimeOfDay.Instance.numberOfHours);
+            //GameManager.Instance.ShipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + (leavingOnMidnight ? 0f : 0.2f), TimeOfDay.Instance.numberOfHours);
             GameManager.Instance.ShipLeavingEarly = true;
         }
 
@@ -55,7 +56,9 @@ namespace LCHideAndSeekMod.Patches
             foreach (DoorLock dLock in locks)
             {
                 dLock.gameObject.AddComponent<DoorLockShotgunInteract>();
-            } 
+            }
+            
+            RoundManager.FindMainEntranceScript().TeleportPlayer();
         }
 
         [HarmonyPatch(nameof(StartOfRound.ReviveDeadPlayers))]

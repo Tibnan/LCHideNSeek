@@ -139,7 +139,7 @@ namespace LCHideAndSeekMod.Patches
             {
                 PlayerControllerB player = GameNetworkManager.Instance.localPlayerController;
                 HNSPlayerComponent hnsPlayer = player.AsHNSPlayer();
-            
+                
                 if (hnsPlayer.Role != PlayerRole.Seeker)
                 {
                     RaycastHit hit;
@@ -147,8 +147,9 @@ namespace LCHideAndSeekMod.Patches
                         hit.collider.gameObject.layer != 8 &&
                         hit.collider.tag == "PhysicsProp")
                     {
-                        if (hit.collider.gameObject.HasComponent<GrabbableObject>(out GrabbableObject item) && item.grabbable)
+                        if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
                         {
+                            item.grabbable = false;
                             hnsPlayer.SetDisguised(item);
                         }
                     }    

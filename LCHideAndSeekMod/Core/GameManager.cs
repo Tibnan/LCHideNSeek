@@ -90,7 +90,7 @@ namespace LCHideAndSeekMod.Core
             this.shipLeavingTime = Utils.CalcTime(TimeOfDay.Instance.normalizedTimeOfDay + 0.2f, TimeOfDay.Instance.numberOfHours);
 
             FastBufferWriter writer = new FastBufferWriter(4, Unity.Collections.Allocator.Temp, -1);
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RecalcTime", this.seeker.playerClientId, writer, NetworkDelivery.Reliable);
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RecalcTime", this.seeker.actualClientId, writer, NetworkDelivery.Reliable); //seeker.playerClientId
             this.shipLeavingEarly = true;
         }
 
@@ -217,7 +217,7 @@ namespace LCHideAndSeekMod.Core
 
             NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientRefreshPlayerComps", decoy, NetworkDelivery.Reliable);
 
-            Instance.activePlayers = StartOfRound.Instance.allPlayerScripts.ToList().FindAll(x => x.gameObject.HasComponent<HNSPlayerComponent>(out var _) /*x.gameObject.GetComponent<HNSPlayerComponent>() != null*/);
+            Instance.activePlayers = StartOfRound.Instance.allPlayerScripts.ToList().FindAll(x => GameObjectExtensions.TryGetComponent<HNSPlayerComponent>(x.gameObject, out var _) /*x.gameObject.GetComponent<HNSPlayerComponent>() != null*/);
 
             foreach (PlayerControllerB player in GameManager.Instance.activePlayers)
             {
@@ -287,7 +287,7 @@ namespace LCHideAndSeekMod.Core
             PlayerControllerB player = StartOfRound.Instance.allPlayerScripts[id];
             player.AsHNSPlayer().Role = role;
 
-            ModBase.mls.LogError(player.playerUsername + " " + player.gameObject.GetComponent<HNSPlayerComponent>().Role);
+            ModBase.mls.LogInfo(player.playerUsername + " " + player.gameObject.GetComponent<HNSPlayerComponent>().Role);
 
             if (role == PlayerRole.Seeker)
             {
@@ -482,7 +482,11 @@ namespace LCHideAndSeekMod.Core
                 if (player.AsHNSPlayer() == null)
                 {
                     player.gameObject.AddComponent<HNSPlayerComponent>();
-                    GameManager.Instance.activePlayers.Add(player);
+
+                    if (!GameManager.Instance.activePlayers.Contains(player))
+                    {
+                        GameManager.Instance.activePlayers.Add(player);   
+                    }
                 }
             }
         }
