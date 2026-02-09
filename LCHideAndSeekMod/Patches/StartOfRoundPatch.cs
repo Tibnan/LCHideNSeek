@@ -5,7 +5,6 @@ using GameNetcodeStuff;
 using UnityEngine;
 using System;
 using LCHideAndSeekMod.Core.Configuration;
-using LCHideAndSeekMod.Extensions;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -57,8 +56,11 @@ namespace LCHideAndSeekMod.Patches
             {
                 dLock.gameObject.AddComponent<DoorLockShotgunInteract>();
             }
-            
-            RoundManager.FindMainEntranceScript().TeleportPlayer();
+
+            if (ConfigProcessor.Config.TPToEntranceEnabled)
+            {
+                RoundManager.FindMainEntranceScript().TeleportPlayer();   
+            }
         }
 
         [HarmonyPatch(nameof(StartOfRound.ReviveDeadPlayers))]

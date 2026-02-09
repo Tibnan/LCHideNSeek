@@ -3,6 +3,7 @@ using LethalConfig.ConfigItems;
 using System.Collections;
 using System.IO;
 using System.Reflection;
+using System.Runtime.Remoting.Channels;
 using BepInEx.Configuration;
 using LCHideAndSeekMod.Enums;
 using Unity.Netcode;
@@ -140,12 +141,19 @@ namespace LCHideAndSeekMod.Core.Configuration
                 ConfigProcessor.Config.StartDelayedSync();
             };
 
+            var tpToEntranceConfig = ModConfig.Bind<bool>("Gameplay", "Teleport to Entrance", true, "Teleports players to the entrance when the ship lands.");
+            tpToEntranceConfig.SettingChanged += (sender, args) =>
+            {
+                Config.ServerConfig.TPToEntranceEnabled = tpToEntranceConfig.Value;
+                ConfigProcessor.Config.StartDelayedSync();
+            };
+
             Config = new ConfigProcessor
             {
                 clientConfig = new ClientConfiguration(UIShowConfig.Value, displayWarn.Value, alwaysShowClock.Value, quickRefreshClock.Value, endOfGameUIConfig.Value),
-                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value),
+                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value),
 
-                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value)
+                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value)
             };
 
             BoolCheckBoxConfigItem leaveEarly = new BoolCheckBoxConfigItem(leaveConfig, false);
@@ -161,6 +169,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             BoolCheckBoxConfigItem doorLock = new BoolCheckBoxConfigItem(doorLockConfig, false);
             BoolCheckBoxConfigItem stats = new BoolCheckBoxConfigItem(statConfig, false);
             BoolCheckBoxConfigItem disguising = new BoolCheckBoxConfigItem(disguiseConfig, false);
+            BoolCheckBoxConfigItem tp = new BoolCheckBoxConfigItem(tpToEntranceConfig, false);
 
             EnumDropDownConfigItem<Suit> seekerSuitSelector = new EnumDropDownConfigItem<Suit>(seekerSuitConfig, false);
             EnumDropDownConfigItem<Suit> hiderSuitSelector = new EnumDropDownConfigItem<Suit>(hiderSuitConfig, false);
@@ -189,6 +198,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             LethalConfigManager.AddConfigItem(gamemodeSelector);
             LethalConfigManager.AddConfigItem(stats);
             LethalConfigManager.AddConfigItem(disguising);
+            LethalConfigManager.AddConfigItem(tp);
         }
 
         public ref ClientConfiguration ClientConfig
@@ -369,6 +379,12 @@ namespace LCHideAndSeekMod.Core.Configuration
         {
             get { return this.serverConfig.DisguiseEnabled; }
             set { this.serverConfig.DisguiseEnabled = value; }
+        }
+
+        public bool TPToEntranceEnabled
+        {
+            get { return this.serverConfig.TPToEntranceEnabled; }
+            set { this.serverConfig.TPToEntranceEnabled = value; }
         }
     }
 }
