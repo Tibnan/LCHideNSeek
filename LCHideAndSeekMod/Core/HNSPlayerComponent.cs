@@ -8,7 +8,6 @@ using MoreCompany.Cosmetics;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Audio;
 
 namespace LCHideAndSeekMod.Core
 {
@@ -90,12 +89,8 @@ namespace LCHideAndSeekMod.Core
             Quaternion forwardQ = Quaternion.FromToRotation(player.transform.forward, disguise.transform.forward);
             Vector3 rotatedRightV = forwardQ * player.transform.right;
             Quaternion rightQ = Quaternion.FromToRotation(rotatedRightV, disguise.transform.right);
-            Quaternion finalQ = rightQ * forwardQ /** startQ*/;
+            Quaternion finalQ = rightQ * forwardQ;
             rotOffset = finalQ;
-
-            /*this.disguise.transform.rotation = finalQ * this.disguise.transform.rotation;
-            this.disguise.itemProperties.rotationOffset = this.disguise.transform.localRotation.eulerAngles;
-            */
             
             this.disguise.parentObject = player.transform;
             this.SetPlayerMeshes(false);
