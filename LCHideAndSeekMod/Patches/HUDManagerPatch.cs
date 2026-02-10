@@ -29,9 +29,6 @@ namespace LCHideAndSeekMod.Patches
         [HarmonyPrefix]
         public static bool CheckWhisperMessage(ref string chatMessage, ref string nameOfUserWhoTyped, ref int playerWhoSent, ref bool dontRepeat)
         {
-            ModBase.mls.LogError(String.Format("{0} from {1} playerID: {2}", chatMessage, nameOfUserWhoTyped, playerWhoSent));
-            
-            // /w Player #1 amogu
             if (chatMessage.StartsWith("/w "))
             {
                 if (!StartOfRound.Instance.inShipPhase)
@@ -43,12 +40,10 @@ namespace LCHideAndSeekMod.Patches
                 }
                 
                 chatMessage = chatMessage.Remove(0, 3);
-                //Player #1 amogu
                 string targetPlayer = chatMessage.TakeWhile(c => c != ' ').ToArray().Aggregate("", (a, b) => a + b);
-                //Player
                 chatMessage = chatMessage.Replace(targetPlayer, "");
                 
-                ModBase.mls.LogError("Target player: " + targetPlayer); //Player
+                ModBase.mls.LogInfo("Target player: " + targetPlayer);
 
                 if (GameNetworkManager.Instance.localPlayerController.playerUsername.ToLower().Contains(targetPlayer) || playerWhoSent == -1)
                 {
