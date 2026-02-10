@@ -1,7 +1,9 @@
-﻿using HarmonyLib;
+﻿using System;
+using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using LCHideAndSeekMod.Enums;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -50,6 +52,16 @@ namespace LCHideAndSeekMod.Patches
             if (NetworkManager.Singleton.IsServer && ConfigProcessor.Config.ScrapSpawnAmount != ScrapSpawnAmount.Standard)
             {
                 __instance.scrapAmountMultiplier = (int)ConfigProcessor.Config.ScrapSpawnAmount;
+            }
+        }
+
+        [HarmonyPatch(nameof(RoundManager.SpawnMapObjects))]
+        [HarmonyPrefix]
+        public static void RandomizeLandmineAmounts(RoundManager __instance)
+        {
+            if (NetworkManager.Singleton.IsServer && ConfigProcessor.Config.MineSpawnAmount != MineSpawnAmount.Standard)
+            {
+                
             }
         }
     }
