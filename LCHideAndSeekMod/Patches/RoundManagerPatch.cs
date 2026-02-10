@@ -1,4 +1,4 @@
-﻿using System;
+﻿using System.Linq;
 using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using LCHideAndSeekMod.Enums;
@@ -61,7 +61,9 @@ namespace LCHideAndSeekMod.Patches
         {
             if (NetworkManager.Singleton.IsServer && ConfigProcessor.Config.MineSpawnAmount != MineSpawnAmount.Standard)
             {
-                
+                AnimationCurve curve = new AnimationCurve();
+                curve.AddKey(1, (float)ConfigProcessor.Config.MineSpawnAmount);
+                __instance.currentLevel.spawnableMapObjects.ToList().Find(x => x.prefabToSpawn.name.ToLower().Contains("landmine")).numberToSpawn = curve;
             }
         }
     }

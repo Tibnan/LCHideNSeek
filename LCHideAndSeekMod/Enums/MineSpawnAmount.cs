@@ -3,8 +3,8 @@ namespace LCHideAndSeekMod.Enums
     public enum MineSpawnAmount
     {
         Standard,
-        SlightlyMore,
-        More,
-        MuchMore
+        SlightlyMore = 5,
+        More = 10,
+        MuchMore = 20
     }
 }

@@ -1,10 +1,8 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using System.Reflection;
 using System.Text;
-using GameNetcodeStuff;
 using LCHideAndSeekMod.Core;
 using LCHideAndSeekMod.Extensions;
 using TMPro;
