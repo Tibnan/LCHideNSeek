@@ -44,12 +44,10 @@ namespace LCHideAndSeekMod.Patches
                 }
 
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDoor", new CustomMessagingManager.HandleNamedMessageDelegate(KeyItemPatch.ServerTransmitDoorLock));
-                //NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "RequestRemoteMsgAddFromServer", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.ServerTransmitRemoteMsg));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerUnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerUnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerLockDisguiseRotation));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerPlayTaunt));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerAddWhisper", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.ServerAddWhisper));
             }
             else
             {
@@ -65,13 +63,10 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "DoorLocked", new CustomMessagingManager.HandleNamedMessageDelegate(KeyItemPatch.ClientLockDoor));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceivePlayerStats", new CustomMessagingManager.HandleNamedMessageDelegate(PlayerStatManager.ClientSetPlayerStats));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceiveServerConfig", new CustomMessagingManager.HandleNamedMessageDelegate(ConfigProcessor.ClientSetServerConfig));
-                //NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.AddRemoteChatMsg));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "DisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.DisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "UnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.UnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientLockDisguiseRotation));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientAddWhisper", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.ClientAddWhisper));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientWrongWhisper", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.ClientWrongWhisper));
             }
             
             EditControls();
@@ -89,8 +84,8 @@ namespace LCHideAndSeekMod.Patches
              * 24-Purple suit
              * 25-Bee suit
              * 26-Bunny suit
-             * 
-             */ 
+             *
+             */
         }
 
         [HarmonyPatch(nameof(PlayerControllerB.KillPlayer))]
