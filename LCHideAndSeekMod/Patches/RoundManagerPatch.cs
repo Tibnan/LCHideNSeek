@@ -1,4 +1,7 @@
 ﻿using HarmonyLib;
+using LCHideAndSeekMod.Core.Configuration;
+using LCHideAndSeekMod.Enums;
+using Unity.Netcode;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -38,6 +41,16 @@ namespace LCHideAndSeekMod.Patches
         public static bool StopSpawnEnemiesOutside(RoundManager __instance)
         {
             return false;
+        }
+
+        [HarmonyPatch(nameof(RoundManager.SpawnScrapInLevel))]
+        [HarmonyPrefix]
+        public static void RandomizeSpawnAmounts(RoundManager __instance)
+        {
+            if (NetworkManager.Singleton.IsServer && ConfigProcessor.Config.ScrapSpawnAmount != ScrapSpawnAmount.Standard)
+            {
+                __instance.scrapAmountMultiplier = (int)ConfigProcessor.Config.ScrapSpawnAmount;
+            }
         }
     }
 }
