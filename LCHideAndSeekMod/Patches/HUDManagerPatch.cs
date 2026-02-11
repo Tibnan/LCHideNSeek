@@ -1,17 +1,17 @@
-﻿using HarmonyLib;
+﻿using System.Linq;
+using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
-using LCHideAndSeekMod.Core;
-using GameNetcodeStuff;
-using System.Linq;
-using Unity.Netcode;
 using System.Reflection;
 using System.Text;
+using LCHideAndSeekMod.Core;
+using LCHideAndSeekMod.Extensions;
 using TMPro;
+using UnityEngine;
 
 namespace LCHideAndSeekMod.Patches
 {
     [HarmonyPatch(typeof(HUDManager))]
-    internal class HUDManagerPatch
+    public class HUDManagerPatch
     {
         [HarmonyPatch(nameof(HUDManager.ApplyPenalty))]
         [HarmonyPrefix]
@@ -23,48 +23,66 @@ namespace LCHideAndSeekMod.Patches
             return false;
         }
 
-        public static void AddRemoteChatMsg(ulong _, FastBufferReader reader)
-        {
-            int count;
-            string msg = "";
-            ulong sender;
-            ulong receiver;
-
-            reader.ReadValueSafe(out count);
-            for (int i = 0; i < count; i++)
-            {
-                char c;
-                reader.ReadValueSafe(out c);
-                msg += c;
-            }
-            reader.ReadValueSafe<ulong>(out sender);
-            reader.ReadValueSafe<ulong>(out receiver);
-
-
-            PlayerControllerB playerSending = StartOfRound.Instance.allPlayerScripts.FirstOrDefault(x => x.playerClientId == sender);
-
-            typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { receiver == ulong.MaxValue ? msg : "/w" + msg, playerSending.playerUsername });
-        }
-
         [HarmonyPatch("AddChatMessage")]
         [HarmonyPrefix]
-        public static bool StopTextChatSrv(ref string chatMessage, ref string nameOfUserWhoTyped, HUDManager __instance)
+        public static bool CheckWhisperMessage(ref string chatMessage, ref string nameOfUserWhoTyped, ref int playerWhoSent, ref bool dontRepeat)
         {
-            if (!StartOfRound.Instance.inShipPhase && GameNetworkManager.Instance.localPlayerController.GetComponent<HNSPlayerComponent>()?.Role == PlayerRole.Seeker) return false;
-
-            //if (!StartOfRound.Instance.inShipPhase || (GameNetworkManager.Instance.localPlayerController.gameObject.GetComponent<HNSPlayerComponent>()?.Role == PlayerRole.Hider)) return false;
-
-
-            if (__instance.lastChatMessage == chatMessage)
+            if (chatMessage.StartsWith("/w "))
             {
+                if (!StartOfRound.Instance.inShipPhase)
+                {
+                    if (GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().Role == PlayerRole.Seeker || (playerWhoSent != -1 && StartOfRound.Instance.allPlayerScripts[playerWhoSent].AsHNSPlayer().Role == PlayerRole.Seeker))
+                    {
+                        return false;
+                    }    
+                }
+                
+                chatMessage = chatMessage.Remove(0, 3);
+                string targetPlayer = chatMessage.TakeWhile(c => c != ' ').ToArray().Aggregate("", (a, b) => a + b);
+                chatMessage = chatMessage.Replace(targetPlayer, "");
+                
+                ModBase.mls.LogInfo("Target player: " + targetPlayer);
+
+                if (GameNetworkManager.Instance.localPlayerController.playerUsername.ToLower().Contains(targetPlayer) || playerWhoSent == -1)
+                {
+                    AddWhisperMessage(chatMessage, nameOfUserWhoTyped, playerWhoSent, true);
+                }
+                
                 return false;
             }
-            __instance.lastChatMessage = chatMessage;
-            __instance.PingHUDElement(__instance.Chat, 4f, 1f, 0.2f);
-            if (__instance.ChatMessageHistory.Count >= 4)
+
+            return true;
+        }
+
+        [HarmonyPatch("AddPlayerChatMessageClientRpc")]
+        [HarmonyPostfix]
+        public static void ForceSendMessage(ref string chatMessage, ref int playerId)
+        {
+            if (playerId != -1)
             {
-                __instance.chatText.text.Remove(0, __instance.ChatMessageHistory[0].Length);
-                __instance.ChatMessageHistory.Remove(__instance.ChatMessageHistory[0]);
+                if (Vector3.Distance(GameNetworkManager.Instance.localPlayerController.transform.position, StartOfRound.Instance.allPlayerScripts[playerId].transform.position) > 25f)
+                {
+                    typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { chatMessage, StartOfRound.Instance.allPlayerScripts[playerId].playerUsername, playerId, true });   
+                }   
+            }
+        }
+
+        private static void AddWhisperMessage(string chatMessage, string nameOfUserWhoTyped, int playerWhoSent, bool dontRepeat)
+        {
+            if (dontRepeat && HUDManager.Instance.lastChatMessage == chatMessage)
+            {
+                return;
+            }
+            if ((int)GameNetworkManager.Instance.localPlayerController.playerClientId == playerWhoSent)
+            {
+                return;
+            }
+            HUDManager.Instance.lastChatMessage = chatMessage;
+            HUDManager.Instance.PingHUDElement(HUDManager.Instance.Chat, 4f, 1f, 0.2f);
+            if (HUDManager.Instance.ChatMessageHistory.Count >= 4)
+            {
+                HUDManager.Instance.chatText.text.Remove(0, HUDManager.Instance.ChatMessageHistory[0].Length);
+                HUDManager.Instance.ChatMessageHistory.Remove(HUDManager.Instance.ChatMessageHistory[0]);
             }
             StringBuilder stringBuilder = new StringBuilder(chatMessage);
             stringBuilder.Replace("[playerNum0]", StartOfRound.Instance.allPlayerScripts[0].playerUsername);
@@ -77,170 +95,23 @@ namespace LCHideAndSeekMod.Patches
             {
                 item = "<color=#7069ff>" + chatMessage + "</color>";
             }
-            else //#00ff00
+            else
             {
                 item = string.Concat(new string[]
                 {
-                "<color=#FF0000>",
-                nameOfUserWhoTyped,
-                chatMessage.StartsWith("/w") ? "</color>: <color=#00FF00>'" : "</color>: <color=#FFFF00>'",
-                chatMessage.Replace("/w", ""),
-                "'</color>"
+                    "<color=#00FF00>",
+                    nameOfUserWhoTyped,
+                    ": ",
+                    chatMessage,
+                    "'</color>"
                 });
             }
-            __instance.ChatMessageHistory.Add(item);
-            __instance.chatText.text = "";
-            for (int i = 0; i < __instance.ChatMessageHistory.Count; i++)
+            HUDManager.Instance.ChatMessageHistory.Add(item);
+            HUDManager.Instance.chatText.text = "";
+            for (int i = 0; i < HUDManager.Instance.ChatMessageHistory.Count; i++)
             {
-                TextMeshProUGUI textMeshProUGUI = __instance.chatText;
-                textMeshProUGUI.text = textMeshProUGUI.text + "\n" + __instance.ChatMessageHistory[i];
-            }
-
-            return false;
-        }
-
-        [HarmonyPatch(nameof(HUDManager.AddTextToChatOnServer))]
-        [HarmonyPrefix]
-        public static bool StopTextChatSrv2(ref string chatMessage, ref int playerId)
-        {
-            if (playerId == -1) return true;
-
-            PlayerControllerB playerSending = StartOfRound.Instance.allPlayerScripts[playerId];
-
-            //ModBase.mls.LogError("Chat msg from: " + playerSending.playerUsername + " " + chatMessage + " " + StartOfRound.Instance.inShipPhase);
-
-            if (StartOfRound.Instance.inShipPhase || playerSending.gameObject.GetComponent<HNSPlayerComponent>()?.Role != PlayerRole.Seeker)
-            {
-                if (chatMessage.StartsWith("/w "))
-                {
-                    string name = chatMessage.Substring(3).TakeWhile(c => c != ' ').ToArray().Aggregate("", (a, b) => a + b);
-
-                    ModBase.mls.LogError(name);
-
-                    PlayerControllerB playerToSend = null;
-                    foreach (PlayerControllerB player in StartOfRound.Instance.allPlayerScripts)
-                    {
-                        if (player.playerUsername.ToLower().Contains(name))
-                        {
-                            playerToSend = player;
-                            break;
-                        }
-                    }
-
-                    //ModBase.mls.LogError("Whisper message to: " + (playerToSend == null ? "null" : playerToSend.playerUsername));
-
-                    if (!StartOfRound.Instance.inShipPhase && (playerToSend == null || playerToSend == playerSending || playerToSend.gameObject.GetComponent<HNSPlayerComponent>()?.Role != PlayerRole.Hider)) return false;
-
-                    string msg = chatMessage.Replace("/w ", "").Replace(name + " ", "");
-
-
-                    if (playerToSend == GameNetworkManager.Instance.localPlayerController)
-                    {
-                        typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, playerSending.playerUsername });
-                        return false; //?
-                    }
-
-
-                    FastBufferWriter writer = new FastBufferWriter(sizeof(int) + msg.Length * sizeof(char) + sizeof(ulong) * 2, Unity.Collections.Allocator.Temp, -1);
-                    writer.WriteValueSafe(msg.Length);
-                    foreach (char c in msg)
-                    {
-                        writer.WriteValueSafe(c);
-                    }
-
-                    writer.WriteValueSafe(playerSending.playerClientId);
-                    writer.WriteValueSafe(playerToSend.playerClientId);
-                    if (NetworkManager.Singleton.IsServer)
-                    {
-                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", playerToSend.actualClientId, writer, NetworkDelivery.Reliable);
-                    }
-                    else
-                    {
-                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RequestRemoteMsgAddFromServer", 0UL, writer, NetworkDelivery.Reliable);
-                    }
-                }
-                else
-                {
-                    FastBufferWriter writer = new FastBufferWriter(sizeof(int) + chatMessage.Length * sizeof(char) + sizeof(ulong) * 2, Unity.Collections.Allocator.Temp, -1);
-                    writer.WriteValueSafe(chatMessage.Length);
-                    foreach (char c in chatMessage)
-                    {
-                        writer.WriteValueSafe(c);
-                    }
-                    writer.WriteValueSafe(playerSending.playerClientId);
-                    writer.WriteValueSafe(ulong.MaxValue);
-
-                    if (NetworkManager.Singleton.IsServer)
-                    {
-                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", writer, NetworkDelivery.Reliable);
-                    }
-                    else
-                    {
-                        NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "RequestRemoteMsgAddFromServer", 0UL, writer, NetworkDelivery.Reliable);
-                    }
-
-                    typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { chatMessage, playerSending.playerUsername });
-                }
-            }
-
-            return false;
-        }
-
-        public static void ServerTransmitRemoteMsg(ulong _, FastBufferReader reader)
-        {
-            int length;
-            string msg = "";
-            ulong playerSendingID;
-            ulong playerToSendID;
-
-            reader.ReadValueSafe(out length);
-            for (int i = 0; i < length; i++)
-            {
-                char c;
-                reader.ReadValueSafe(out c);
-                msg += c;
-            }
-            reader.ReadValueSafe(out playerSendingID);
-            reader.ReadValueSafe(out playerToSendID);
-
-            FastBufferWriter writer;
-            if (playerToSendID != ulong.MaxValue)
-            {
-                //ModBase.mls.LogError("NETWORKING WHISPER MESSAGE AS SERVER " + playerSendingID + " " + playerToSendID + " /w" + msg + " " + msg.Length);
-
-                writer = new FastBufferWriter(sizeof(int) + (msg.Length + 2) * sizeof(char) + sizeof(ulong) * 2, Unity.Collections.Allocator.Temp, -1);
-                writer.WriteValueSafe(msg.Length + 2);
-                writer.WriteValueSafe('/');
-                writer.WriteValueSafe('w');
-            }
-            else
-            {
-                writer = new FastBufferWriter(sizeof(int) + msg.Length * sizeof(char) + sizeof(ulong) * 2, Unity.Collections.Allocator.Temp, -1);
-                writer.WriteValueSafe(msg.Length);
-            }
-
-            foreach (char c in msg)
-            {
-                writer.WriteValueSafe(c);
-            }
-
-            writer.WriteValueSafe(playerSendingID);
-            writer.WriteValueSafe(playerToSendID);
-
-            if ((playerSendingID == GameNetworkManager.Instance.localPlayerController.playerClientId) || playerToSendID == GameNetworkManager.Instance.localPlayerController.playerClientId)
-            {
-                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { "/w" + msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername });
-                return;
-            }
-            else if (playerToSendID != ulong.MaxValue) //yomom
-            {
-                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", playerToSendID, writer, NetworkDelivery.Reliable);
-            }
-            else
-            {
-                typeof(HUDManager).GetMethod("AddChatMessage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(HUDManager.Instance, new object[] { msg, StartOfRound.Instance.allPlayerScripts[playerSendingID].playerUsername });
-
-                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", writer, NetworkDelivery.Reliable);
+                TextMeshProUGUI textMeshProUGUI = HUDManager.Instance.chatText;
+                textMeshProUGUI.text = textMeshProUGUI.text + "\n" + HUDManager.Instance.ChatMessageHistory[i];
             }
         }
 

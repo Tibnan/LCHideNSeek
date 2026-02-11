@@ -1,4 +1,8 @@
-﻿using GameNetcodeStuff;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using GameNetcodeStuff;
 using LCHideAndSeekMod.Extensions;
 using MoreCompany.Cosmetics;
 using Unity.Collections;
@@ -16,12 +20,26 @@ namespace LCHideAndSeekMod.Core
         private Vector3 origRotationOffset;
         private Quaternion rotOffset;
         private bool disguiseLocked = false;
+        
+        private AudioSource disguiseTauntAudio;
+        private List<AudioClip> disguiseAudios = new List<AudioClip>();
 
         public PlayerControllerB player;
 
         public void Awake()
         {
             this.player = GetComponent<PlayerControllerB>();
+            this.disguiseTauntAudio = this.player.gameObject.AddComponent<AudioSource>();
+            this.disguiseTauntAudio.maxDistance = 35;
+            this.disguiseTauntAudio.dopplerLevel = 0F;
+            this.disguiseTauntAudio.priority = 129;
+            this.disguiseTauntAudio.volume = 0.632F;
+            this.disguiseTauntAudio.rolloffMode = AudioRolloffMode.Custom;
+            this.disguiseTauntAudio.velocityUpdateMode = AudioVelocityUpdateMode.Fixed;
+            this.disguiseTauntAudio.spatialBlend = 1;
+            this.disguiseTauntAudio.spread = 25;
+            this.disguiseTauntAudio.playOnAwake = false;
+            this.disguiseTauntAudio.outputAudioMixerGroup = this.player.itemAudio.outputAudioMixerGroup;
         }
 
         public void Update()
@@ -29,7 +47,7 @@ namespace LCHideAndSeekMod.Core
             if (!player.isPlayerDead && this.IsDisguised)
             {
                 this.disguise.targetFloorPosition = player.transform.position;
-                this.disguise.transform.position = player.transform.position;
+                this.disguise.transform.position = player.transform.position + Vector3.up * this.disguise.itemProperties.verticalOffset;
 
                 if (!this.disguiseLocked)
                 {
@@ -65,17 +83,14 @@ namespace LCHideAndSeekMod.Core
             this.disguise = disguise;
             this.disguise.grabbable = false;
             this.origRotationOffset = this.disguise.itemProperties.rotationOffset;
+            this.disguiseAudios = this.AudiosInGrabbable(disguise);
             
             Quaternion startQ = disguise.transform.rotation;
             Quaternion forwardQ = Quaternion.FromToRotation(player.transform.forward, disguise.transform.forward);
             Vector3 rotatedRightV = forwardQ * player.transform.right;
             Quaternion rightQ = Quaternion.FromToRotation(rotatedRightV, disguise.transform.right);
-            Quaternion finalQ = rightQ * forwardQ /** startQ*/;
+            Quaternion finalQ = rightQ * forwardQ;
             rotOffset = finalQ;
-
-            /*this.disguise.transform.rotation = finalQ * this.disguise.transform.rotation;
-            this.disguise.itemProperties.rotationOffset = this.disguise.transform.localRotation.eulerAngles;
-            */
             
             this.disguise.parentObject = player.transform;
             this.SetPlayerMeshes(false);
@@ -107,6 +122,7 @@ namespace LCHideAndSeekMod.Core
             this.disguise.itemProperties.rotationOffset = origRotationOffset;
             this.SetRotationLock(false);
             this.disguise.grabbable = true;
+            this.disguiseAudios.Clear();
             this.disguise = null;
             this.SetPlayerMeshes(true);
         }
@@ -152,6 +168,118 @@ namespace LCHideAndSeekMod.Core
             
             StartOfRound.Instance.allPlayerScripts[playerID].AsHNSPlayer().SetPlayerDisguised(item);
         }
+
+       
+        public void SetPlayerMeshes(bool enable)
+        {
+            player.thisPlayerModel.enabled = enable;
+            if (GameNetworkManager.Instance.localPlayerController == this.player)
+            {
+                player.thisPlayerModelArms.enabled = enable;
+            }
+            else
+            {
+                player.usernameBillboardText.enabled = enable;
+            }
+            player.thisPlayerModelLOD1.enabled = enable;
+            player.thisPlayerModelLOD2.enabled = enable;
+            player.playerBetaBadgeMesh.enabled = enable;
+            player.playerBadgeMesh.gameObject.GetComponent<MeshRenderer>().enabled = enable;
+
+            if (ModBase.MoreCompanyPresent)
+            {
+                SetMCMeshes(enable);
+            }
+        }
+
+        private void SetMCMeshes(bool enable)
+        {
+            if (player.transform
+                .Find("ScavengerModel")
+                .Find("metarig")
+                .gameObject.TryGetComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
+            {
+                foreach (CosmeticInstance instance in cosmetic.spawnedCosmetics)
+                {
+                    foreach (MeshRenderer component in instance.gameObject.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        component.enabled = enable;
+                    }
+                }
+            }
+        }
+
+        private List<AudioClip> AudiosInGrabbable(GrabbableObject grabbableObject)
+        {
+            List<AudioClip> clips = new List<AudioClip>();
+            clips.Add(grabbableObject.itemProperties.dropSFX);
+            clips.Add(grabbableObject.itemProperties.grabSFX);
+            clips.Add(grabbableObject.itemProperties.pocketSFX);
+            clips.Add(grabbableObject.itemProperties.throwSFX);
+            
+            Type type = grabbableObject.GetType();
+
+            foreach (var field in type.GetFields(BindingFlags.Public
+                                                        | BindingFlags.NonPublic
+                                                        | BindingFlags.Instance))
+            {
+                if (field.FieldType == typeof(AudioClip[]))
+                {
+                    foreach (AudioClip clip in field.GetValue(grabbableObject) as AudioClip[])
+                    {
+                        clips.Add(clip);
+                    }
+                }
+                else if (field.FieldType == typeof(AudioClip))
+                {
+                    AudioClip clip = field.GetValue(grabbableObject) as AudioClip;
+
+                    if (clip != null)
+                    {
+                        clips.Add(clip);
+                    }
+                }
+            }
+
+            ModBase.mls.LogInfo(String.Format("Got {0} audio clips associated with {1}.", clips.Count, grabbableObject.itemProperties.itemName));
+            return clips;
+        }
+
+        public void PlayRandomTaunt()
+        {
+            if (this.DisguiseHasAudio && !this.disguiseTauntAudio.isPlaying)
+            {
+                int tauntIdx = new System.Random().Next(0, this.disguiseAudios.Count);
+                FastBufferWriter writer = new FastBufferWriter(sizeof(ulong) + sizeof(int), Allocator.Temp, -1);
+                writer.WriteValueSafe(this.player.playerClientId);
+                writer.WriteValueSafe(tauntIdx);
+                if (NetworkManager.Singleton.IsServer)
+                {
+                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+                    PlayTaunt(tauntIdx);
+                }
+                else
+                {
+                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerPlayTaunt", 0UL, writer, NetworkDelivery.Reliable);
+                }
+            }
+        }
+
+        private void PlayTaunt(int idx)
+        {
+            try
+            {
+                this.disguiseTauntAudio.PlayOneShot(this.disguiseAudios.ElementAt(idx));
+            }
+            catch (Exception ex) when (ex is ArgumentOutOfRangeException outOfRangeException)
+            {
+                ModBase.mls.LogError(String.Format("The server and client's audio list count doesn't match! Playing random audio. {0}", outOfRangeException.Message));
+                
+                this.disguiseTauntAudio.PlayOneShot(this.disguiseAudios.ElementAt(new System.Random().Next(0, this.disguiseAudios.Count)));
+            }
+        }
+
+        #region Networking
 
         public static void ServerDisguiseClient(ulong _, FastBufferReader reader)
         {
@@ -210,41 +338,30 @@ namespace LCHideAndSeekMod.Core
             NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientLockDisguiseRot", writer, NetworkDelivery.Reliable);
         }
 
-        public void SetPlayerMeshes(bool enable)
+        public static void ClientPlayTaunt(ulong _, FastBufferReader reader)
         {
-            player.thisPlayerModel.enabled = enable;
-            if (GameNetworkManager.Instance.localPlayerController == this.player)
-            {
-                player.thisPlayerModelArms.enabled = enable;
-            }
-            else
-            {
-                player.usernameBillboardText.enabled = enable;
-            }
-            player.thisPlayerModelLOD1.enabled = enable;
-            player.thisPlayerModelLOD2.enabled = enable;
-            player.playerBetaBadgeMesh.enabled = enable;
-            player.playerBadgeMesh.gameObject.GetComponent<MeshRenderer>().enabled = enable;
-
-            if (ModBase.MoreCompanyPresent)
-            {
-                SetMCMeshes(enable);
-            }
+            reader.ReadValueSafe(out ulong playerID);
+            reader.ReadValueSafe(out int tauntIdx);
+            
+            StartOfRound.Instance.allPlayerScripts[playerID].AsHNSPlayer().PlayTaunt(tauntIdx);
         }
 
-        private void SetMCMeshes(bool enable)
+        public static void ServerPlayTaunt(ulong _, FastBufferReader reader)
         {
-            if (player.transform
-                .Find("ScavengerModel")
-                .Find("metarig")
-                .gameObject.TryGetComponent<CosmeticApplication>(out CosmeticApplication cosmetic))
-            {
-                foreach (CosmeticInstance instance in cosmetic.spawnedCosmetics)
-                {
-                    instance.gameObject.SetActive(enable);
-                }
-            }
+            reader.ReadValueSafe(out ulong playerID);
+            reader.ReadValueSafe(out int tauntIdx);
+
+            FastBufferWriter writer = new FastBufferWriter(sizeof(ulong) + sizeof(int), Allocator.Temp, -1);
+            writer.WriteValueSafe(playerID);
+            writer.WriteValueSafe(tauntIdx);
+            
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+            
+            StartOfRound.Instance.allPlayerScripts[playerID].AsHNSPlayer().PlayTaunt(tauntIdx);
         }
+
+        #endregion
+
 
         public float SeekerChance
         {
@@ -270,6 +387,11 @@ namespace LCHideAndSeekMod.Core
         public GrabbableObject DisguiseObject
         {
             get { return this.disguise; }
+        }
+
+        public bool DisguiseHasAudio
+        {
+            get { return this.disguiseAudios.Count > 0; }
         }
     }
 }

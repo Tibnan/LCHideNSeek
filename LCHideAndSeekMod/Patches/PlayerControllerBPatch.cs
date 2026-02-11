@@ -1,4 +1,5 @@
-﻿using GameNetcodeStuff;
+﻿using System;
+using GameNetcodeStuff;
 using HarmonyLib;
 using LCHideAndSeekMod.Core;
 using LCHideAndSeekMod.Core.PlayerStats;
@@ -43,10 +44,10 @@ namespace LCHideAndSeekMod.Patches
                 }
 
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDoor", new CustomMessagingManager.HandleNamedMessageDelegate(KeyItemPatch.ServerTransmitDoorLock));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "RequestRemoteMsgAddFromServer", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.ServerTransmitRemoteMsg));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerUnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerUnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerLockDisguiseRotation));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerPlayTaunt));
             }
             else
             {
@@ -62,10 +63,10 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "DoorLocked", new CustomMessagingManager.HandleNamedMessageDelegate(KeyItemPatch.ClientLockDoor));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceivePlayerStats", new CustomMessagingManager.HandleNamedMessageDelegate(PlayerStatManager.ClientSetPlayerStats));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceiveServerConfig", new CustomMessagingManager.HandleNamedMessageDelegate(ConfigProcessor.ClientSetServerConfig));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientAddRemoteTextMsg", new CustomMessagingManager.HandleNamedMessageDelegate(HUDManagerPatch.AddRemoteChatMsg));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "DisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.DisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "UnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.UnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientLockDisguiseRotation));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
             }
             
             EditControls();
@@ -83,8 +84,8 @@ namespace LCHideAndSeekMod.Patches
              * 24-Purple suit
              * 25-Bee suit
              * 26-Bunny suit
-             * 
-             */ 
+             *
+             */
         }
 
         [HarmonyPatch(nameof(PlayerControllerB.KillPlayer))]
@@ -98,6 +99,7 @@ namespace LCHideAndSeekMod.Patches
             return (comp.Role == PlayerRole.Hider) || (comp.Role == PlayerRole.Seeker && ConfigProcessor.Config.CanSeekerDie);
             //return ConfigProcessor.Config.CanSeekerDie;
         }
+        
         private static void OnDiscard(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled || holdCompleted)
@@ -115,7 +117,7 @@ namespace LCHideAndSeekMod.Patches
             }  
         }
 
-        public static void LockDisguiseRotation(InputAction.CallbackContext context)
+        private static void LockDisguiseRotation(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled) return;
             
@@ -127,7 +129,7 @@ namespace LCHideAndSeekMod.Patches
             }
         }
         
-        public static void OnItemGrab(InputAction.CallbackContext context)
+        private static void OnItemGrab(InputAction.CallbackContext context)
         {
             if (!ConfigProcessor.Config.DisguiseEnabled || holdCompleted)
             {
@@ -157,6 +159,14 @@ namespace LCHideAndSeekMod.Patches
             }
         }
 
+        private static void PlayTauntAudio(InputAction.CallbackContext ctx)
+        {
+            if (!StartOfRound.Instance.inShipPhase)
+            {
+                GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().PlayRandomTaunt();
+            }
+        }
+
         private static void EditControls()
         {
             if (!controlsAdded)
@@ -164,14 +174,28 @@ namespace LCHideAndSeekMod.Patches
                 var map = IngamePlayerSettings.Instance.playerInput.actions.FindActionMap("Movement", false);
             
                 map.Disable();
-            
-                var action = map.AddAction("Disguise", InputActionType.Button);
-                action.AddBinding("<Keyboard>/h").WithInteraction("Hold(duration=0.5)");
-                action.canceled += OnDiscard;
-                action.canceled += OnItemGrab;
-                action.performed += LockDisguiseRotation;
-            
-                map.Enable();
+
+                try
+                {
+                    var action = map.AddAction("Disguise", InputActionType.Button);
+                    action.AddBinding("<Keyboard>/h").WithInteraction("Hold(duration=0.5)");
+                    action.canceled += OnDiscard;
+                    action.canceled += OnItemGrab;
+                    action.performed += LockDisguiseRotation;
+
+                    var tauntAction = map.AddAction("Taunt", InputActionType.Button);
+                    tauntAction.AddBinding("<Keyboard>/x");
+                    tauntAction.performed += PlayTauntAudio;
+                }
+                catch (System.Exception ex)
+                {
+                    ModBase.mls.LogError(String.Format("Error when editing controls for player: {0}", ex.Message));
+                }
+                finally
+                {
+                    map.Enable();    
+                }
+                
                 controlsAdded = true;
             }
         }

@@ -6,6 +6,8 @@ namespace LCHideAndSeekMod.Core.Configuration
 {
     public class ServerConfiguration : INetworkSerializable
     {
+        private static readonly Func<bool> CanChangeSetting = () => { return GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer); };
+        
         public ServerConfiguration()
         {
             
@@ -20,6 +22,7 @@ namespace LCHideAndSeekMod.Core.Configuration
         private bool canKeysLockDoors;
         private bool statsEnabled;
         private bool disguiseEnabled;
+        private bool teleportToEntrance;
         
         private int doorHitsRequired;
 
@@ -27,6 +30,8 @@ namespace LCHideAndSeekMod.Core.Configuration
         private GamemodeOption gamemodeOption;
         private Suit seekerSuit;
         private Suit hiderSuit;
+        private MineSpawnAmount mineAmount;
+        private ScrapSpawnAmount scrapAmount;
 
         //private bool startShipEarly = true;
         //private bool canSeekerDie = true;
@@ -55,7 +60,10 @@ namespace LCHideAndSeekMod.Core.Configuration
                                    Suit seekerSuit = Suit.Purple,
                                    Suit hiderSuit = Suit.Orange,
                                    bool statsEnabled = false,
-                                   bool disguiseEnabled = true)
+                                   bool disguiseEnabled = true,
+                                   bool teleportToEntrance = true,
+                                   MineSpawnAmount mineAmount = MineSpawnAmount.SlightlyMore,
+                                   ScrapSpawnAmount scrapAmount = ScrapSpawnAmount.SlightlyMore)
         {
             this.startShipEarly = startShipEarly;
             this.canSeekerDie = canSeekerDie;
@@ -71,6 +79,9 @@ namespace LCHideAndSeekMod.Core.Configuration
             this.hiderSuit = hiderSuit;
             this.statsEnabled = statsEnabled;
             this.disguiseEnabled = disguiseEnabled;
+            this.teleportToEntrance = teleportToEntrance;
+            this.mineAmount = mineAmount;
+            this.scrapAmount = scrapAmount;
         }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -89,6 +100,9 @@ namespace LCHideAndSeekMod.Core.Configuration
             serializer.SerializeValue(ref hiderSuit);
             serializer.SerializeValue(ref statsEnabled);
             serializer.SerializeValue(ref disguiseEnabled);
+            serializer.SerializeValue(ref teleportToEntrance);
+            serializer.SerializeValue(ref mineAmount);
+            serializer.SerializeValue(ref scrapAmount);
         }
 
         public override string ToString()
@@ -106,7 +120,10 @@ namespace LCHideAndSeekMod.Core.Configuration
                                  "SeekerSuit: {10}\n" +
                                  "HiderSuit: {11}\n" +
                                  "StatsEnabled: {12}\n" +
-                                 "DisguiseEnabled: {13}", this.startShipEarly,
+                                 "DisguiseEnabled: {13}\n" +
+                                 "TpToEntrance: {14}\n" +
+                                 "MineAmount: {15}\n" +
+                                 "ScrapAmount: {16}", this.startShipEarly,
                                                        this.canSeekerDie, 
                                                        this.letSeekerSwitchCam,
                                                        this.useCustomSuits,
@@ -119,12 +136,15 @@ namespace LCHideAndSeekMod.Core.Configuration
                                                        this.seekerSuit,
                                                        this.hiderSuit,
                                                        this.statsEnabled,
-                                                       this.disguiseEnabled);
+                                                       this.disguiseEnabled,
+                                                       this.teleportToEntrance,
+                                                       this.mineAmount,
+                                                       this.scrapAmount);
         }
 
         public int NetworkSize
         {
-            get { return sizeof(bool) * 9 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2; }
+            get { return sizeof(bool) * 10 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2 + sizeof(MineSpawnAmount) + sizeof(ScrapSpawnAmount); }
         }
 
         public bool StartShipEarly
@@ -132,7 +152,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.startShipEarly; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.startShipEarly = value;
                 }
@@ -144,7 +164,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.canSeekerDie; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.canSeekerDie = value;
                 }
@@ -156,7 +176,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.letSeekerSwitchCam; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.letSeekerSwitchCam = value;
                 }
@@ -168,7 +188,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.useCustomSuits; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.useCustomSuits = value;
                 }
@@ -180,7 +200,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.seekerSuit; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.seekerSuit = value;
                 }
@@ -192,7 +212,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.hiderSuit; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.hiderSuit = value;
                 }
@@ -204,7 +224,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.spawnTPMines; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.spawnTPMines = value;
                 }
@@ -216,7 +236,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.chanceBasedSeeker; }
             set
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 { 
                     this.chanceBasedSeeker = value; 
                 }
@@ -228,7 +248,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.doorHitsRequired; }
             set
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.doorHitsRequired = value;
                 }
@@ -240,7 +260,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.canKeysLockDoors; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.canKeysLockDoors = value;
                 }
@@ -252,7 +272,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.seekerWeapon; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.seekerWeapon = value;
                 }
@@ -264,7 +284,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.gamemodeOption; }
             set 
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.gamemodeOption = value;
                 }
@@ -276,7 +296,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.statsEnabled; }
             set
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.statsEnabled = value;
                 }
@@ -288,9 +308,45 @@ namespace LCHideAndSeekMod.Core.Configuration
             get { return this.disguiseEnabled; }
             set
             {
-                if (GameNetworkManager.Instance.localPlayerController == null || (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer))
+                if (CanChangeSetting())
                 {
                     this.disguiseEnabled = value;
+                }
+            }
+        }
+
+        public bool TPToEntranceEnabled
+        {
+            get { return this.teleportToEntrance; }
+            set
+            {
+                if (CanChangeSetting())
+                {
+                    this.teleportToEntrance = value;
+                }
+            }
+        }
+
+        public MineSpawnAmount MineAmount
+        {
+            get { return this.mineAmount; }
+            set
+            {
+                if (CanChangeSetting())
+                {
+                    this.mineAmount = value;
+                }
+            }
+        }
+
+        public ScrapSpawnAmount ScrapAmount
+        {
+            get { return scrapAmount; }
+            set
+            {
+                if (CanChangeSetting())
+                {
+                    this.scrapAmount = value;
                 }
             }
         }

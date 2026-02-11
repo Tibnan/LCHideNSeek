@@ -1,11 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using LCHideAndSeekMod.Enums;
+using UnityEngine;
 
 namespace LCHideAndSeekMod.Core
 {
-    internal static class HNSValues
+    public static class HNSValues
     {
         public static List<ulong> TPMines = new List<ulong>();
-
+        
         public static bool FirstWeaponReceived = false;
     }
 }

@@ -142,7 +142,7 @@ namespace LCHideAndSeekMod.Core
                     {
                         this.SetText(String.Format("<color=white>{0}\nPress H to {1}\nHold H to lock rotation: {2} \nRound {3}: Hiders left: {4}</color>", this.localHNSComponent.IsDisguised ?
                                                                                                                                                            String.Format("Disguised as {0}:", this.localHNSComponent.DisguiseName) :
-                                                                                                                                                           "Undisguised.", this.localHNSComponent.IsDisguised ? "Undisguise" : "Disguise",
+                                                                                                                                                           "Undisguised.", this.localHNSComponent.IsDisguised ? "Undisguise, X to taunt" : "Disguise",
                                                                                                                                                             this.localHNSComponent.DisguiseUnRotatable ? "<color=red>LOCKED</color>" : "<color=green>UNLOCKED</color>",
                                                                                                                                                             GameManager.RoundCount,
                                                                                                                                                             GameManager.Instance.HidersCount), overrideUpdate: false);    

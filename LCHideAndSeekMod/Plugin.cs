@@ -15,7 +15,7 @@ namespace LCHideAndSeekMod
     {
         public const string Guid = "Tibnan.LCHideAndSeekMod";
         private const string modName = "LCHideAndSeekMod";
-        public const string Version = "1.3.2";
+        public const string Version = "1.4.0";
 
         public static ManualLogSource mls;
 
@@ -31,6 +31,7 @@ namespace LCHideAndSeekMod
 
         public static GameObject EndOfGameStatsBlue;
         public static GameObject EndOfGameStatsOrange;
+        public static AnimationCurve MineSpawnCurve;
 
         private static bool moreCompanyPresent = false;
 
@@ -52,7 +53,7 @@ namespace LCHideAndSeekMod
             TPMine = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\TPMineComplete.prefab");
             EndOfGameStatsBlue = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\EndGameStats_blue.prefab");
             EndOfGameStatsOrange = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\EndGameStats_orange.prefab");
-
+            
             moreCompanyPresent = Harmony.HasAnyPatches("me.swipez.melonloader.morecompany");
             
             ConfigProcessor.AddConfigItems();

@@ -3,6 +3,7 @@ using LethalConfig.ConfigItems;
 using System.Collections;
 using System.IO;
 using System.Reflection;
+using System.Runtime.Remoting.Channels;
 using BepInEx.Configuration;
 using LCHideAndSeekMod.Enums;
 using Unity.Netcode;
@@ -140,12 +141,33 @@ namespace LCHideAndSeekMod.Core.Configuration
                 ConfigProcessor.Config.StartDelayedSync();
             };
 
+            var tpToEntranceConfig = ModConfig.Bind<bool>("Gameplay", "Teleport to Entrance", true, "Teleports players to the entrance when the ship lands.");
+            tpToEntranceConfig.SettingChanged += (sender, args) =>
+            {
+                Config.ServerConfig.TPToEntranceEnabled = tpToEntranceConfig.Value;
+                ConfigProcessor.Config.StartDelayedSync();
+            };
+
+            var mineSpawnConfig = ModConfig.Bind<MineSpawnAmount>("Gameplay", "Mine Spawn Amount", MineSpawnAmount.SlightlyMore, "Sets the amount of both landmines and teleport mines to spawn.");
+            mineSpawnConfig.SettingChanged += (sender, args) =>
+            {
+                Config.ServerConfig.MineAmount = mineSpawnConfig.Value;
+                ConfigProcessor.Config.StartDelayedSync();
+            };
+
+            var scrapSpawnConfig = ModConfig.Bind<ScrapSpawnAmount>("Gameplay", "Scrap Spawn Amount", ScrapSpawnAmount.SlightlyMore, "Sets the amount of scrap to spawn in the level.");
+            scrapSpawnConfig.SettingChanged += (sender, args) =>
+            {
+                Config.ServerConfig.ScrapAmount = scrapSpawnConfig.Value;
+                ConfigProcessor.Config.StartDelayedSync();
+            };
+
             Config = new ConfigProcessor
             {
                 clientConfig = new ClientConfiguration(UIShowConfig.Value, displayWarn.Value, alwaysShowClock.Value, quickRefreshClock.Value, endOfGameUIConfig.Value),
-                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value),
+                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value),
 
-                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value)
+                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value)
             };
 
             BoolCheckBoxConfigItem leaveEarly = new BoolCheckBoxConfigItem(leaveConfig, false);
@@ -161,12 +183,15 @@ namespace LCHideAndSeekMod.Core.Configuration
             BoolCheckBoxConfigItem doorLock = new BoolCheckBoxConfigItem(doorLockConfig, false);
             BoolCheckBoxConfigItem stats = new BoolCheckBoxConfigItem(statConfig, false);
             BoolCheckBoxConfigItem disguising = new BoolCheckBoxConfigItem(disguiseConfig, false);
+            BoolCheckBoxConfigItem tp = new BoolCheckBoxConfigItem(tpToEntranceConfig, false);
 
             EnumDropDownConfigItem<Suit> seekerSuitSelector = new EnumDropDownConfigItem<Suit>(seekerSuitConfig, false);
             EnumDropDownConfigItem<Suit> hiderSuitSelector = new EnumDropDownConfigItem<Suit>(hiderSuitConfig, false);
             EnumDropDownConfigItem<EndGameUIStyle> uiStyleSelector = new EnumDropDownConfigItem<EndGameUIStyle>(endOfGameUIConfig, false);
             EnumDropDownConfigItem<SeekerWeapon> seekerWeaponSelector = new EnumDropDownConfigItem<SeekerWeapon>(seekerWeaponConfig, false);
             EnumDropDownConfigItem<GamemodeOption> gamemodeSelector = new EnumDropDownConfigItem<GamemodeOption>(gamemodeConfig, false);
+            EnumDropDownConfigItem<MineSpawnAmount> mineAmountSelector = new EnumDropDownConfigItem<MineSpawnAmount>(mineSpawnConfig, false);
+            EnumDropDownConfigItem<ScrapSpawnAmount> scrapAmountSelector = new EnumDropDownConfigItem<ScrapSpawnAmount>(scrapSpawnConfig, false);
 
             IntInputFieldConfigItem doorHp = new IntInputFieldConfigItem(doorHitConfig, false);
 
@@ -189,6 +214,9 @@ namespace LCHideAndSeekMod.Core.Configuration
             LethalConfigManager.AddConfigItem(gamemodeSelector);
             LethalConfigManager.AddConfigItem(stats);
             LethalConfigManager.AddConfigItem(disguising);
+            LethalConfigManager.AddConfigItem(tp);
+            LethalConfigManager.AddConfigItem(mineAmountSelector);
+            LethalConfigManager.AddConfigItem(scrapAmountSelector);
         }
 
         public ref ClientConfiguration ClientConfig
@@ -369,6 +397,24 @@ namespace LCHideAndSeekMod.Core.Configuration
         {
             get { return this.serverConfig.DisguiseEnabled; }
             set { this.serverConfig.DisguiseEnabled = value; }
+        }
+
+        public bool TPToEntranceEnabled
+        {
+            get { return this.serverConfig.TPToEntranceEnabled; }
+            set { this.serverConfig.TPToEntranceEnabled = value; }
+        }
+
+        public MineSpawnAmount MineSpawnAmount
+        {
+            get { return this.serverConfig.MineAmount; }
+            set { this.serverConfig.MineAmount = value; }
+        }
+
+        public ScrapSpawnAmount ScrapSpawnAmount
+        {
+            get { return this.serverConfig.ScrapAmount; }
+            set { this.serverConfig.ScrapAmount = value; }
         }
     }
 }
