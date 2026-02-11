@@ -7,6 +7,7 @@ using LCHideAndSeekMod.Core.Configuration;
 using System.Reflection;
 using LCHideAndSeekMod.Enums;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Tests;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -23,7 +24,15 @@ namespace LCHideAndSeekMod.Patches
         [HarmonyPostfix]
         public static void Setup(PlayerControllerB __instance)
         {
+            
+            //Add the custom netcode rpc manager component here.
+            NetworkedPlayerComponent networkedPlayerComponent = __instance.gameObject.AddComponent<NetworkedPlayerComponent>();
+            ModBase.mls.LogError("RPC component added.");
+            networkedPlayerComponent.ServerSayHello();
+            ModBase.mls.LogError($"RPC called.");
+            
             __instance.gameObject.AddComponent<CustomUI>();
+            
 
             GameObject hud = GameObject.Instantiate<GameObject>(ConfigProcessor.Config.EndGameUIStyle == EndGameUIStyle.Blue ? ModBase.EndOfGameStatsBlue : ModBase.EndOfGameStatsOrange);
             hud.AddComponent<EndGameStatsUI>();
