@@ -122,7 +122,7 @@ namespace LCHideAndSeekMod.Core.Configuration
                                  "StatsEnabled: {12}\n" +
                                  "DisguiseEnabled: {13}\n" +
                                  "TpToEntrance: {14}\n" +
-                                 "MineAmount: {15}" +
+                                 "MineAmount: {15}\n" +
                                  "ScrapAmount: {16}", this.startShipEarly,
                                                        this.canSeekerDie, 
                                                        this.letSeekerSwitchCam,
