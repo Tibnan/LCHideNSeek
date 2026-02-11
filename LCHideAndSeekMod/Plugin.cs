@@ -4,6 +4,7 @@ using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using System.IO;
 using System.Reflection;
+using HarmonyNetcodeRPC;
 using UnityEngine;
 
 namespace LCHideAndSeekMod
@@ -20,6 +21,7 @@ namespace LCHideAndSeekMod
         public static ManualLogSource mls;
 
         private readonly Harmony harmony = new Harmony(Guid);
+        private ModRpc modRpc;
 
         public static ModBase Instance;
 
@@ -42,7 +44,10 @@ namespace LCHideAndSeekMod
             }
 
             mls = BepInEx.Logging.Logger.CreateLogSource(modName);
-
+            
+             modRpc = ModRpc.RegisterModRpc(Guid);
+            
+            modRpc.Patch();
             harmony.PatchAll(Assembly.GetExecutingAssembly());
 
             AssetBundle assetBundle = AssetBundle.LoadFromFile(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "lchns"));
