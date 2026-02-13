@@ -24,13 +24,6 @@ namespace LCHideAndSeekMod.Patches
         [HarmonyPostfix]
         public static void Setup(PlayerControllerB __instance)
         {
-            
-            //Add the custom netcode rpc manager component here.
-            NetworkedPlayerComponent networkedPlayerComponent = __instance.gameObject.AddComponent<NetworkedPlayerComponent>();
-            ModBase.mls.LogError("RPC component added.");
-            networkedPlayerComponent.ServerSayHello();
-            ModBase.mls.LogError($"RPC called.");
-            
             __instance.gameObject.AddComponent<CustomUI>();
             
 
@@ -130,6 +123,12 @@ namespace LCHideAndSeekMod.Patches
 
         private static void LockDisguiseRotation(InputAction.CallbackContext context)
         {
+            GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().tmpPlayerComponent.ServerSayHello();
+            ModBase.mls.LogError($"RPC1 called.");
+            GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().tmpPlayerComponent.ServerSayInteger(69);
+            ModBase.mls.LogError($"RPC2 called.");
+            
+            
             if (!ConfigProcessor.Config.DisguiseEnabled) return;
             
             holdCompleted = true;

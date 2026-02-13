@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GameNetcodeStuff;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Tests;
 using MoreCompany.Cosmetics;
 using Unity.Collections;
 using Unity.Netcode;
@@ -25,6 +26,8 @@ namespace LCHideAndSeekMod.Core
         private List<AudioClip> disguiseAudios = new List<AudioClip>();
 
         public PlayerControllerB player;
+        
+        public NetworkedPlayerComponent tmpPlayerComponent;
 
         public void Awake()
         {
@@ -40,6 +43,10 @@ namespace LCHideAndSeekMod.Core
             this.disguiseTauntAudio.spread = 25;
             this.disguiseTauntAudio.playOnAwake = false;
             this.disguiseTauntAudio.outputAudioMixerGroup = this.player.itemAudio.outputAudioMixerGroup;
+            
+            tmpPlayerComponent = gameObject.AddComponent<NetworkedPlayerComponent>();
+            ModBase.mls.LogError("RPC component added.");
+            
         }
 
         public void Update()

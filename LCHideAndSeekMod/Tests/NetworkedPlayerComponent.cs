@@ -13,6 +13,12 @@ namespace LCHideAndSeekMod.Tests
         {
             ModBase.mls.LogError("Say Hello on server?");
         }
+
+        [ModServer]
+        public void ServerSayInteger(int num)
+        {
+            ModBase.mls.LogError($"Say Integer on server? -> {num}");
+        }
         
         public override NetworkBehaviour GetOwningNetworkBehaviour()
         {
