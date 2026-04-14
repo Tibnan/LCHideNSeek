@@ -151,12 +151,10 @@ namespace LCHideAndSeekMod.Patches
                 if (hnsPlayer.Role != PlayerRole.Seeker)
                 {
                     RaycastHit hit;
-                    if (Physics.Raycast(player.gameplayCamera.transform.position, player.gameplayCamera.transform.forward, out hit, 5F, 1073742656))
+                    if (Physics.Raycast(player.gameplayCamera.transform.position, player.gameplayCamera.transform.forward, out hit, 5F, 1073742656) &&
+                        hit.collider.gameObject.layer != 8 &&
+                        hit.collider.tag == "PhysicsProp")
                     {
-                        ModBase.mls.LogError(String.Format("HIT PROPERTIES:\n{0}\n{1}", hit.collider.gameObject.layer, hit.collider.tag));
-                        
-                        if (hit.collider.gameObject.layer != 8 &&
-                            hit.collider.tag == "PhysicsProp")
                         {
                             if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
                             {
@@ -165,10 +163,6 @@ namespace LCHideAndSeekMod.Patches
                                 hnsPlayer.SetDisguised(item);
                             }   
                         }
-                    }
-                    else
-                    {
-                        ModBase.mls.LogError("GOT NO RAYCAST HIT");
                     }
                 }    
             }

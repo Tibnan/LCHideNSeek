@@ -87,7 +87,6 @@ namespace LCHideAndSeekMod.Core
             this.player.DropAllHeldItems();
             this.disguise = disguise;
             this.disguise.grabbable = false;
-            ModBase.mls.LogError("SETTING DISGUISE " + this.disguise.itemProperties.itemName + " GRABBABLE TO FALSE");
             this.origRotationOffset = this.disguise.itemProperties.rotationOffset;
             this.disguiseAudios = this.AudiosInGrabbable(disguise);
             
@@ -127,8 +126,6 @@ namespace LCHideAndSeekMod.Core
             this.disguise.parentObject = null;
             this.disguise.itemProperties.rotationOffset = origRotationOffset;
             this.SetRotationLock(false);
-            
-            ModBase.mls.LogError("UNDISGUISING: SETTING " + this.disguise.itemProperties.itemName + " GRABBABLE TO TRUE.");
             this.disguise.grabbable = true;
             this.disguiseAudios.Clear();
             this.disguise = null;
