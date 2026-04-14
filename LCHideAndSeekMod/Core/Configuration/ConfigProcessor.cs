@@ -231,14 +231,17 @@ namespace LCHideAndSeekMod.Core.Configuration
 
         private void StartDelayedSync()
         {
-            if (networkSyncCoroutine == null)
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
             {
-                networkSyncCoroutine = GameNetworkManager.Instance.StartCoroutine(Config.TransferConfigToAll());
-            }
-            else
-            {
-                GameNetworkManager.Instance.StopCoroutine(networkSyncCoroutine);
-                networkSyncCoroutine = GameNetworkManager.Instance.StartCoroutine(Config.TransferConfigToAll());
+                if (networkSyncCoroutine == null)
+                {
+                    networkSyncCoroutine = GameNetworkManager.Instance.StartCoroutine(Config.TransferConfigToAll());
+                }
+                else
+                {
+                    GameNetworkManager.Instance.StopCoroutine(networkSyncCoroutine);
+                    networkSyncCoroutine = GameNetworkManager.Instance.StartCoroutine(Config.TransferConfigToAll());
+                }   
             }
         }
 

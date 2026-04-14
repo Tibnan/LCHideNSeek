@@ -385,7 +385,7 @@ namespace LCHideAndSeekMod.Core
             CustomUI localUI = GameNetworkManager.Instance.localPlayerController.gameObject.GetComponent<CustomUI>();
             HNSPlayerComponent comp = GameNetworkManager.Instance.localPlayerController.AsHNSPlayer();
 
-            GameObject.FindObjectsOfType<HNSPlayerComponent>().ToList().ForEach(x => ModBase.mls.LogWarning(x.player.playerUsername + " " + x.Role));
+            GameObject.FindObjectsOfType<HNSPlayerComponent>().ToList().ForEach(x => ModBase.mls.LogWarning(x.Player.playerUsername + " " + x.Role));
 
             switch (result)
             {

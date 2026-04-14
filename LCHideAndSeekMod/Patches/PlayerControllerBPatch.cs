@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using GameNetcodeStuff;
 using HarmonyLib;
 using LCHideAndSeekMod.Core;
@@ -14,7 +15,7 @@ using UnityEngine.InputSystem;
 namespace LCHideAndSeekMod.Patches
 {
     [HarmonyPatch(typeof(PlayerControllerB))]
-    internal class PlayerControllerBPatch
+    public static class PlayerControllerBPatch
     {
         private static bool controlsAdded = false;
         private static bool holdCompleted = false;
@@ -137,6 +138,11 @@ namespace LCHideAndSeekMod.Patches
                 return;
             }
 
+            GameNetworkManager.Instance.StartCoroutine(WaitForUndisguiseCoroutine());
+        }
+
+        private static IEnumerator WaitForUndisguiseCoroutine()
+        {
             if (!StartOfRound.Instance.inShipPhase)
             {
                 PlayerControllerB player = GameNetworkManager.Instance.localPlayerController;
@@ -149,12 +155,15 @@ namespace LCHideAndSeekMod.Patches
                         hit.collider.gameObject.layer != 8 &&
                         hit.collider.tag == "PhysicsProp")
                     {
-                        if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
                         {
-                            item.grabbable = false;
-                            hnsPlayer.SetDisguised(item);
+                            if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
+                            {
+                                item.grabbable = false;
+                                yield return new WaitUntil(() => !hnsPlayer.IsDisguised);
+                                hnsPlayer.SetDisguised(item);
+                            }   
                         }
-                    }    
+                    }
                 }    
             }
         }

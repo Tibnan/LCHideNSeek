@@ -24,7 +24,8 @@ namespace LCHideAndSeekMod.Core
         private AudioSource disguiseTauntAudio;
         private List<AudioClip> disguiseAudios = new List<AudioClip>();
 
-        public PlayerControllerB player;
+        private PlayerControllerB player;
+        
 
         public void Awake()
         {
@@ -74,6 +75,10 @@ namespace LCHideAndSeekMod.Core
                 {
                     NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerDisguiseClient", 0UL, writer, NetworkDelivery.Reliable);
                 }
+            }
+            else
+            {
+                disguise.grabbable = true;
             }
         }
 
@@ -392,6 +397,11 @@ namespace LCHideAndSeekMod.Core
         public bool DisguiseHasAudio
         {
             get { return this.disguiseAudios.Count > 0; }
+        }
+
+        public PlayerControllerB Player
+        {
+            get { return player; }
         }
     }
 }
