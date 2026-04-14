@@ -24,7 +24,8 @@ namespace LCHideAndSeekMod.Core
         private AudioSource disguiseTauntAudio;
         private List<AudioClip> disguiseAudios = new List<AudioClip>();
 
-        public PlayerControllerB player;
+        private PlayerControllerB player;
+        
 
         public void Awake()
         {
@@ -75,6 +76,10 @@ namespace LCHideAndSeekMod.Core
                     NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerDisguiseClient", 0UL, writer, NetworkDelivery.Reliable);
                 }
             }
+            else
+            {
+                disguise.grabbable = true;
+            }
         }
 
         private void SetPlayerDisguised(GrabbableObject disguise)
@@ -82,6 +87,7 @@ namespace LCHideAndSeekMod.Core
             this.player.DropAllHeldItems();
             this.disguise = disguise;
             this.disguise.grabbable = false;
+            ModBase.mls.LogError("SETTING DISGUISE " + this.disguise.itemProperties.itemName + " GRABBABLE TO FALSE");
             this.origRotationOffset = this.disguise.itemProperties.rotationOffset;
             this.disguiseAudios = this.AudiosInGrabbable(disguise);
             
@@ -121,6 +127,8 @@ namespace LCHideAndSeekMod.Core
             this.disguise.parentObject = null;
             this.disguise.itemProperties.rotationOffset = origRotationOffset;
             this.SetRotationLock(false);
+            
+            ModBase.mls.LogError("UNDISGUISING: SETTING " + this.disguise.itemProperties.itemName + " GRABBABLE TO TRUE.");
             this.disguise.grabbable = true;
             this.disguiseAudios.Clear();
             this.disguise = null;
@@ -392,6 +400,11 @@ namespace LCHideAndSeekMod.Core
         public bool DisguiseHasAudio
         {
             get { return this.disguiseAudios.Count > 0; }
+        }
+
+        public PlayerControllerB Player
+        {
+            get { return player; }
         }
     }
 }

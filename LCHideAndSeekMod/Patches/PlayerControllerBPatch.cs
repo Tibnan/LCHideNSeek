@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using GameNetcodeStuff;
 using HarmonyLib;
 using LCHideAndSeekMod.Core;
@@ -14,7 +15,7 @@ using UnityEngine.InputSystem;
 namespace LCHideAndSeekMod.Patches
 {
     [HarmonyPatch(typeof(PlayerControllerB))]
-    internal class PlayerControllerBPatch
+    public static class PlayerControllerBPatch
     {
         private static bool controlsAdded = false;
         private static bool holdCompleted = false;
@@ -137,6 +138,11 @@ namespace LCHideAndSeekMod.Patches
                 return;
             }
 
+            GameNetworkManager.Instance.StartCoroutine(WaitForUndisguiseCoroutine());
+        }
+
+        private static IEnumerator WaitForUndisguiseCoroutine()
+        {
             if (!StartOfRound.Instance.inShipPhase)
             {
                 PlayerControllerB player = GameNetworkManager.Instance.localPlayerController;
@@ -145,16 +151,25 @@ namespace LCHideAndSeekMod.Patches
                 if (hnsPlayer.Role != PlayerRole.Seeker)
                 {
                     RaycastHit hit;
-                    if (Physics.Raycast(player.gameplayCamera.transform.position, player.gameplayCamera.transform.forward, out hit, 5F, 1073742656) &&
-                        hit.collider.gameObject.layer != 8 &&
-                        hit.collider.tag == "PhysicsProp")
+                    if (Physics.Raycast(player.gameplayCamera.transform.position, player.gameplayCamera.transform.forward, out hit, 5F, 1073742656))
                     {
-                        if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
+                        ModBase.mls.LogError(String.Format("HIT PROPERTIES:\n{0}\n{1}", hit.collider.gameObject.layer, hit.collider.tag));
+                        
+                        if (hit.collider.gameObject.layer != 8 &&
+                            hit.collider.tag == "PhysicsProp")
                         {
-                            item.grabbable = false;
-                            hnsPlayer.SetDisguised(item);
+                            if (GameObjectExtensions.TryGetComponent<GrabbableObject>(hit.collider.gameObject, out GrabbableObject item) && item.grabbable)
+                            {
+                                item.grabbable = false;
+                                yield return new WaitUntil(() => !hnsPlayer.IsDisguised);
+                                hnsPlayer.SetDisguised(item);
+                            }   
                         }
-                    }    
+                    }
+                    else
+                    {
+                        ModBase.mls.LogError("GOT NO RAYCAST HIT");
+                    }
                 }    
             }
         }
