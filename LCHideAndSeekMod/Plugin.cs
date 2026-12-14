@@ -15,7 +15,7 @@ namespace LCHideAndSeekMod
     {
         public const string Guid = "Tibnan.LCHideAndSeekMod";
         private const string modName = "LCHideAndSeekMod";
-        public const string Version = "1.4.0";
+        public const string Version = "1.4.1";
 
         public static ManualLogSource mls;
 
