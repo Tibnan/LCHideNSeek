@@ -1,32 +1,73 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LCHideAndSeekMod.Taunts
 {
     public class TauntMenuScript : MonoBehaviour
     {
+        private static TauntMenuScript instance;
+
+        private ulong[] playListIds = new ulong[5];
         private TMP_Dropdown[] dropdowns;
         private Button[] buttons;
+        private bool shown = false;
 
+        public static TauntMenuScript Instance => instance;
+        
         public void Awake()
         {
-            Canvas ca = gameObject.GetComponentInChildren<Canvas>();
             dropdowns = gameObject.GetComponentsInChildren<TMP_Dropdown>();
             buttons = gameObject.GetComponentsInChildren<Button>();
 
+            TauntAudioHandler.ClipAdded += AddAudioOption;
             for (int i = 0; i < buttons.Length; i++)
             {
                 int btnIdx = i;
                 buttons[i].onClick.AddListener(() => PlayAudio(btnIdx));
-                TauntAudioHandler.ClipAdded += (c => dropdowns[btnIdx].options.Add(new TMP_Dropdown.OptionData(c.name)));
             }
+
+            this.Show(false);
+            instance = this;
+        }
+
+        public void Toggle()
+        {
+            this.Show(!shown);
+        }
+
+        public void Show(bool toggleOn)
+        {
+            if (!GameNetworkManager.Instance.localPlayerController.isPlayerDead)
+            {
+                GameNetworkManager.Instance.localPlayerController.disableLookInput = toggleOn;
+                Cursor.visible = toggleOn;
+                Cursor.lockState = toggleOn ? CursorLockMode.None : CursorLockMode.Locked;
+            
+                this.gameObject.SetActive(toggleOn);
+                this.shown = toggleOn;   
+            }
+        }
+
+        private void AddAudioOption(ulong owner, AudioClip clip)
+        {
+            foreach (TMP_Dropdown dropdown in dropdowns)
+            {
+                dropdown.options.Add(new TMP_Dropdown.OptionData(clip.name));
+                
+            }
+            ModBase.mls.LogError("Added clip " + clip.name + " to dropdowns");
         }
 
         private void PlayAudio(int btnIdx)
         {
-            TauntAudioHandler.PlayAudio(dropdowns[btnIdx].itemText.text);
+            ModBase.mls.LogError("Trying to play audio of: " + btnIdx + " name: " + dropdowns[btnIdx].captionText.text);
+
+            TMP_Dropdown dropdown = dropdowns[btnIdx];
+            TauntAudioHandler.PlayAudio(dropdown.options[dropdown.value].text);
         }
     }
 }

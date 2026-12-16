@@ -186,6 +186,11 @@ namespace LCHideAndSeekMod.Patches
             }
         }
 
+        private static void ToggleTauntMenu(InputAction.CallbackContext ctx)
+        {
+            TauntMenuScript.Instance.Toggle();
+        }
+
         private static void CacheCustomAudios()
         {
             TauntAudioHandler.AddOwnTaunts();
@@ -217,7 +222,8 @@ namespace LCHideAndSeekMod.Patches
 
                     var tauntAction = map.AddAction("Taunt", InputActionType.Button);
                     tauntAction.AddBinding("<Keyboard>/x");
-                    tauntAction.performed += PlayTauntAudio;
+                    tauntAction.performed += ToggleTauntMenu;
+                    //tauntAction.performed += PlayTauntAudio;
                 }
                 catch (System.Exception ex)
                 {

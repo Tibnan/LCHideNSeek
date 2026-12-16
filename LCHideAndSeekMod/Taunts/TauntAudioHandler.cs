@@ -22,7 +22,7 @@ namespace LCHideAndSeekMod.Taunts
         private static List<AudioClip> localAudios = new List<AudioClip>();
         private static Dictionary<ulong, List<AudioClip>> sessionTaunts = new Dictionary<ulong, List<AudioClip>>();
 
-        public static event Action<AudioClip> ClipAdded;
+        public static event Action<ulong, AudioClip> ClipAdded;
 
         public static void LoadLocalAudios()
         {
@@ -72,7 +72,7 @@ namespace LCHideAndSeekMod.Taunts
                 sessionTaunts.Add(playerId, playerClips);
             }
             
-            ClipAdded?.Invoke(clip);
+            ClipAdded?.Invoke(playerId, clip);
         }
 
         public static void AddSessionTaunt(ulong playerId, IEnumerable<AudioClip> clips)
