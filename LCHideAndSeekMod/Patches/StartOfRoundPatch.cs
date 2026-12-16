@@ -12,6 +12,13 @@ namespace LCHideAndSeekMod.Patches
     internal class StartOfRoundPatch
     {
         [HarmonyPatch(nameof(StartOfRound.StartGame))]
+        [HarmonyPrefix]
+        public static void SyncAudiosToClients()
+        {
+            
+        }
+        
+        [HarmonyPatch(nameof(StartOfRound.StartGame))]
         [HarmonyPostfix]
         public static void StartHNS(StartOfRound __instance)
         {

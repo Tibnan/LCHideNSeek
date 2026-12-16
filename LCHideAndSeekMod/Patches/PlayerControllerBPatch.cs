@@ -8,6 +8,7 @@ using LCHideAndSeekMod.Core.Configuration;
 using System.Reflection;
 using LCHideAndSeekMod.Enums;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Taunts;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,8 +30,13 @@ namespace LCHideAndSeekMod.Patches
             GameObject hud = GameObject.Instantiate<GameObject>(ConfigProcessor.Config.EndGameUIStyle == EndGameUIStyle.Blue ? ModBase.EndOfGameStatsBlue : ModBase.EndOfGameStatsOrange);
             hud.AddComponent<EndGameStatsUI>();
 
+            GameObject tauntMenu = GameObject.Instantiate<GameObject>(ModBase.TauntMenuPrefab);
+            tauntMenu.AddComponent<TauntMenuScript>();
+
             if (NetworkManager.Singleton.IsServer)
             {
+                __instance.gameObject.AddComponent<TauntSyncOverlay>();
+                
                 MethodInfo info = typeof(StartOfRound).GetMethod("SpawnUnlockable", BindingFlags.NonPublic | BindingFlags.Instance);
                 for (int i = 1; i < 8; i++)
                 {
@@ -43,12 +49,14 @@ namespace LCHideAndSeekMod.Patches
                         info.Invoke(StartOfRound.Instance, new object[] { i + 20, false });
                     }
                 }
-
+                
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDoor", new CustomMessagingManager.HandleNamedMessageDelegate(KeyItemPatch.ServerTransmitDoorLock));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerUnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerUnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerLockDisguiseRotation));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerPlayTaunt));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerReceiveTauntAudio", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ServerReceiveTauntAudio));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerReceiveTauntAudioCount", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ServerReceiveTauntAudioCount));
             }
             else
             {
@@ -69,7 +77,8 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientLockDisguiseRotation));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
             }
-            
+
+            CacheCustomAudios();
             EditControls();
             
             if (ConfigProcessor.Config.DisplayWarning)
@@ -77,6 +86,7 @@ namespace LCHideAndSeekMod.Patches
                 HUDManager.Instance.DisplayTip("Caution", string.Format("Playing Hide n Seek. Several core gameplay features disabled.\nVersion: {0}", ModBase.Version));
             }
 
+            BeginTauntSyncToServer();
             /*
              * 0-Orange suit
              * 1-Green suit
@@ -173,6 +183,19 @@ namespace LCHideAndSeekMod.Patches
             if (!StartOfRound.Instance.inShipPhase)
             {
                 GameNetworkManager.Instance.localPlayerController.AsHNSPlayer().PlayRandomTaunt();
+            }
+        }
+
+        private static void CacheCustomAudios()
+        {
+            TauntAudioHandler.AddOwnTaunts();
+        }
+
+        private static void BeginTauntSyncToServer()
+        {
+            if (!NetworkManager.Singleton.IsServer)
+            {
+                TauntAudioHandler.SyncAudiosToServer();
             }
         }
 

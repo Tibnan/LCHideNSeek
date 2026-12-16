@@ -4,6 +4,7 @@ using HarmonyLib;
 using LCHideAndSeekMod.Core.Configuration;
 using System.IO;
 using System.Reflection;
+using LCHideAndSeekMod.Taunts;
 using UnityEngine;
 
 namespace LCHideAndSeekMod
@@ -31,6 +32,7 @@ namespace LCHideAndSeekMod
 
         public static GameObject EndOfGameStatsBlue;
         public static GameObject EndOfGameStatsOrange;
+        public static GameObject TauntMenuPrefab;
         public static AnimationCurve MineSpawnCurve;
 
         private static bool moreCompanyPresent = false;
@@ -53,10 +55,12 @@ namespace LCHideAndSeekMod
             TPMine = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\TPMineComplete.prefab");
             EndOfGameStatsBlue = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\EndGameStats_blue.prefab");
             EndOfGameStatsOrange = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\EndGameStats_orange.prefab");
+            TauntMenuPrefab = assetBundle.LoadAsset<GameObject>("Assets\\Custom\\TauntMenu.prefab");
             
             moreCompanyPresent = Harmony.HasAnyPatches("me.swipez.melonloader.morecompany");
             
             ConfigProcessor.AddConfigItems();
+            TauntAudioHandler.LoadLocalAudios();
 
             mls.LogInfo("LC Hide and Seek mod loaded.");
         }

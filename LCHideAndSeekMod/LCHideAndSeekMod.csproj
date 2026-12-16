@@ -98,6 +98,12 @@
     <Reference Include="UnityEngine.UIModule">
       <HintPath>..\..\..\SteamGames\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UIModule.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>D:\Games\LC_DevTest\steam_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>D:\Games\LC_DevTest\steam_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Core\Configuration\ClientConfiguration.cs" />
@@ -145,6 +151,9 @@
     <Compile Include="Patches\TimeOfDayPatch.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Taunts\TauntAudioHandler.cs" />
+    <Compile Include="Taunts\UI\TauntMenuScript.cs" />
+    <Compile Include="Taunts\UI\TauntSyncOverlay.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
