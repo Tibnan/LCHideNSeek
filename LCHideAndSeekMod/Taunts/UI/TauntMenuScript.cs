@@ -68,7 +68,8 @@ namespace LCHideAndSeekMod.Taunts
             ModBase.mls.LogError("Trying to play audio of: " + btnIdx + " name: " + dropdowns[btnIdx].captionText.text);
 
             TMP_Dropdown dropdown = dropdowns[btnIdx];
-            TauntAudioHandler.PlayAudio((dropdown.options[dropdown.value] as TauntOptionData).Taunt);
+            TauntAudioHandler.PlayAudio(GameNetworkManager.Instance.localPlayerController.playerClientId, 
+                                       (dropdown.options[dropdown.value] as TauntOptionData).Taunt);
         }
     }
 }

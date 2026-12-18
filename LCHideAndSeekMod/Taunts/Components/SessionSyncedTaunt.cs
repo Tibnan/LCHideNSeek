@@ -22,6 +22,8 @@ namespace LCHideAndSeekMod.Taunts.Components
             this.clipIndex = clipIndex;
             this.clip = clip;
         }
+        
+        public SessionSyncedTaunt() { }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

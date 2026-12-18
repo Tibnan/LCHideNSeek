@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using GameNetcodeStuff;
+using LCHideAndSeekMod.Core;
 using LCHideAndSeekMod.Extensions;
 using LCHideAndSeekMod.Taunts.Components;
 using Microsoft.Win32.SafeHandles;
@@ -20,6 +22,7 @@ namespace LCHideAndSeekMod.Taunts
         private static int audiosToSync = 0;
         
         private static bool loaded = false;
+        private static bool audiosSynced = false;
         private static List<AudioClip> localAudios = new List<AudioClip>();
         private static Dictionary<ulong, List<SessionSyncedTaunt>> sessionTaunts = new Dictionary<ulong, List<SessionSyncedTaunt>>();
 
@@ -94,20 +97,21 @@ namespace LCHideAndSeekMod.Taunts
             }
         }
 
-        public static void PlayAudio(string name)
+        public static void PlayAudio(ulong player, SessionSyncedTaunt taunt)
         {
-            
-        }
-
-        public static void PlayAudio(SessionSyncedTaunt taunt)
-        {
+            FastBufferWriter fbw = new FastBufferWriter(sizeof(ulong) + taunt.NetworkSize, Allocator.Temp, -1);
+            fbw.WriteValueSafe(player);
+            fbw.WriteValueSafe(taunt);
             if (NetworkManager.Singleton.IsServer)
             {
                 //Sync playlist id, and clip id to clients and play
+                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", fbw, NetworkDelivery.Reliable);
+                PlayAudioOnPlayer(player, taunt);
             }
             else
             {
                 //Request play from server with playlist id, and clip id
+                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerReceiveTauntPlayRequest", 0UL, fbw, NetworkDelivery.Reliable);
             }
         }
 
@@ -152,7 +156,35 @@ namespace LCHideAndSeekMod.Taunts
             }
         }
 
-        public static void ServerReceiveTauntAudio(ulong _, FastBufferReader reader)
+        public static void SyncAudiosToClients()
+        {
+            if (!audiosSynced)
+            {
+                foreach (var player in NetworkManager.Singleton.ConnectedClientsIds)
+                {
+                    if (player == 0UL) continue;
+                    
+                    ModBase.mls.LogError("Sending audios to: " + player);
+
+                    var dict = sessionTaunts.Where(x => x.Key != player)
+                                                                .ToDictionary(x => x.Key, x => x.Value);
+                    foreach (var kvp in dict)
+                    {
+                        ModBase.mls.LogError("Player " + kvp.Key + "'s audios...");
+                        foreach (SessionSyncedTaunt taunt in kvp.Value)
+                        {
+                            SyncAudioToClient(player, taunt);
+                        }
+                    }
+                }
+                
+                audiosSynced = true;
+            }
+        }
+
+        #region Networking
+        
+        public static void ReceiveTauntAudio(ulong _, FastBufferReader reader)
         {
             reader.ReadValueSafe<ulong>(out ulong sender);
             reader.ReadValueSafe<int>(out int samples);
@@ -194,6 +226,65 @@ namespace LCHideAndSeekMod.Taunts
             UpdateSyncOverlay();
         }
 
+        public static void ClientPlayTaunt(ulong _, FastBufferReader reader)
+        {
+            reader.ReadValueSafe<ulong>(out ulong player);
+            reader.ReadValueSafe<SessionSyncedTaunt>(out SessionSyncedTaunt taunt);
+            taunt = sessionTaunts[taunt.OriginPlayer][taunt.ClipIndex];
+            PlayAudioOnPlayer(player, taunt);
+        }
+
+        public static void ServerReceiveTauntPlayRequest(ulong _, FastBufferReader reader)
+        {
+            reader.ReadValueSafe<ulong>(out ulong player);
+            reader.ReadValueSafe<SessionSyncedTaunt>(out SessionSyncedTaunt taunt);
+            taunt = sessionTaunts[taunt.OriginPlayer][taunt.ClipIndex];
+            
+            PlayAudio(player, taunt);
+        }
+        
+        #endregion
+
+        private static void SyncAudioToClient(ulong player, SessionSyncedTaunt taunt)
+        {
+            ModBase.mls.LogError("Beginning sync of " + taunt.Clip.name + " to " + player);
+
+            /*using (FastBufferWriter w = new FastBufferWriter(sizeof(int), Allocator.Temp, -1))
+            {
+                w.WriteValueSafe(localAudios.Count);
+                
+                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerReceiveTauntAudioCount", 0UL, w, NetworkDelivery.Reliable);
+            }*/
+
+            AudioClip clip = taunt.Clip;
+            
+            float[] samples = new float[clip.samples * clip.channels];
+            clip.GetData(samples, 0);
+            FastBufferWriter writer = new FastBufferWriter(sizeof(ulong) + sizeof(int) * 3 + samples.Length * sizeof(float) + sizeof(int) + sizeof(char) * clip.name.Length, Unity.Collections.Allocator.Temp, -1);
+                
+            writer.WriteValueSafe(GameNetworkManager.Instance.localPlayerController.playerClientId);
+            ModBase.mls.LogError("player: " + GameNetworkManager.Instance.localPlayerController.playerClientId);
+            writer.WriteValueSafe(clip.samples);
+            ModBase.mls.LogError("samples: " + clip.samples);
+            writer.WriteValueSafe(clip.channels);
+            ModBase.mls.LogError("channels: " + clip.channels);
+            writer.WriteValueSafe(clip.frequency);
+            ModBase.mls.LogError("freq: " + clip.frequency);
+
+            foreach (var val in samples)
+            {
+                writer.WriteValueSafe(val);
+            }
+                
+            writer.WriteValueSafe(clip.name.Length);
+            foreach (char c in clip.name)
+            {
+                writer.WriteValueSafe(c);
+            }
+                
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ClientReceiveTauntAudio", player, writer, NetworkDelivery.ReliableFragmentedSequenced);
+        }
+        
         private static void UpdateSyncOverlay()
         {
             ModBase.mls.LogError("Updating overlay: " + audiosToSync);
@@ -224,6 +315,11 @@ namespace LCHideAndSeekMod.Taunts
             
             ModBase.mls.LogError("Finished loading 1 audio");
             ModBase.mls.LogError(clip.samples);
+        }
+
+        private static void PlayAudioOnPlayer(ulong player, SessionSyncedTaunt taunt)
+        {
+            StartOfRound.Instance.allPlayerScripts[player].AsHNSPlayer().PlayTaunt(taunt);
         }
     }
 }

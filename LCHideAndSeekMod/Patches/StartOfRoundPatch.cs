@@ -5,6 +5,7 @@ using GameNetcodeStuff;
 using UnityEngine;
 using System;
 using LCHideAndSeekMod.Core.Configuration;
+using LCHideAndSeekMod.Taunts;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -15,7 +16,10 @@ namespace LCHideAndSeekMod.Patches
         [HarmonyPrefix]
         public static void SyncAudiosToClients()
         {
-            
+            if (NetworkManager.Singleton.IsServer)
+            {
+                TauntAudioHandler.SyncAudiosToClients();
+            }
         }
         
         [HarmonyPatch(nameof(StartOfRound.StartGame))]

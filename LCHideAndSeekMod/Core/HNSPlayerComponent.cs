@@ -253,6 +253,7 @@ namespace LCHideAndSeekMod.Core
 
         public void PlayTaunt(SessionSyncedTaunt taunt)
         {
+            ModBase.mls.LogError(String.Format("Playing {0} from {1} on {2}", taunt.Clip.name, taunt.OriginPlayerUsername, this.player.playerUsername));
             this.disguiseTauntAudio.PlayOneShot(taunt.Clip);
         } 
 
