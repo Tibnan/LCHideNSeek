@@ -151,7 +151,9 @@
     <Compile Include="Patches\TimeOfDayPatch.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Taunts\Components\SessionSyncedTaunt.cs" />
     <Compile Include="Taunts\TauntAudioHandler.cs" />
+    <Compile Include="Taunts\UI\Display\TauntOptionData.cs" />
     <Compile Include="Taunts\UI\TauntMenuScript.cs" />
     <Compile Include="Taunts\UI\TauntSyncOverlay.cs" />
   </ItemGroup>

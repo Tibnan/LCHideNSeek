@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GameNetcodeStuff;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Taunts.Components;
 using MoreCompany.Cosmetics;
 using Unity.Collections;
 using Unity.Netcode;
@@ -249,6 +250,11 @@ namespace LCHideAndSeekMod.Core
             ModBase.mls.LogInfo(String.Format("Got {0} audio clips associated with {1}.", clips.Count, grabbableObject.itemProperties.itemName));
             return clips;
         }
+
+        public void PlayTaunt(SessionSyncedTaunt taunt)
+        {
+            this.disguiseTauntAudio.PlayOneShot(taunt.Clip);
+        } 
 
         public void PlayRandomTaunt()
         {

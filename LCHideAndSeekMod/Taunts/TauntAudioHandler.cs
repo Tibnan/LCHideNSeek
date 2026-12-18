@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Taunts.Components;
 using Microsoft.Win32.SafeHandles;
 using Unity.Collections;
 using Unity.Netcode;
@@ -20,9 +21,9 @@ namespace LCHideAndSeekMod.Taunts
         
         private static bool loaded = false;
         private static List<AudioClip> localAudios = new List<AudioClip>();
-        private static Dictionary<ulong, List<AudioClip>> sessionTaunts = new Dictionary<ulong, List<AudioClip>>();
+        private static Dictionary<ulong, List<SessionSyncedTaunt>> sessionTaunts = new Dictionary<ulong, List<SessionSyncedTaunt>>();
 
-        public static event Action<ulong, AudioClip> ClipAdded;
+        public static event Action<SessionSyncedTaunt> ClipAdded;
 
         public static void LoadLocalAudios()
         {
@@ -61,18 +62,20 @@ namespace LCHideAndSeekMod.Taunts
 
         public static void AddSessionTaunt(ulong playerId, AudioClip clip)
         {
-            if (sessionTaunts.TryGetValue(playerId, out List<AudioClip> clips))
+            SessionSyncedTaunt taunt;
+            if (sessionTaunts.TryGetValue(playerId, out List<SessionSyncedTaunt> clips))
             {
-                clips.Add(clip);
+                taunt = new SessionSyncedTaunt(playerId, clips.Count, clip);
+                clips.Add(taunt);
             }
             else
             {
-                List<AudioClip> playerClips = new List<AudioClip>();
-                playerClips.Add(clip);
+                taunt = new SessionSyncedTaunt(playerId, 0, clip);
+                List<SessionSyncedTaunt> playerClips = new List<SessionSyncedTaunt>() { taunt };
                 sessionTaunts.Add(playerId, playerClips);
             }
             
-            ClipAdded?.Invoke(playerId, clip);
+            ClipAdded?.Invoke(taunt);
         }
 
         public static void AddSessionTaunt(ulong playerId, IEnumerable<AudioClip> clips)
@@ -93,7 +96,19 @@ namespace LCHideAndSeekMod.Taunts
 
         public static void PlayAudio(string name)
         {
-            GameNetworkManager.Instance.localPlayerController.movementAudio.PlayOneShot(GetAudio(name));
+            
+        }
+
+        public static void PlayAudio(SessionSyncedTaunt taunt)
+        {
+            if (NetworkManager.Singleton.IsServer)
+            {
+                //Sync playlist id, and clip id to clients and play
+            }
+            else
+            {
+                //Request play from server with playlist id, and clip id
+            }
         }
 
         public static void SyncAudiosToServer()
@@ -209,17 +224,6 @@ namespace LCHideAndSeekMod.Taunts
             
             ModBase.mls.LogError("Finished loading 1 audio");
             ModBase.mls.LogError(clip.samples);
-        }
-
-        private static AudioClip GetAudio(string name)
-        {
-            foreach (var item in sessionTaunts.Values)
-            {
-                var clip = item.FirstOrDefault(x => x.name == name);
-                if (clip != null) return clip;
-            }
-
-            return null;
         }
     }
 }

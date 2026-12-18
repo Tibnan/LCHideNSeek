@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using LCHideAndSeekMod.Taunts.Components;
+using LCHideAndSeekMod.Taunts.UI.Display;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,14 +54,13 @@ namespace LCHideAndSeekMod.Taunts
             }
         }
 
-        private void AddAudioOption(ulong owner, AudioClip clip)
+        private void AddAudioOption(SessionSyncedTaunt taunt)
         {
             foreach (TMP_Dropdown dropdown in dropdowns)
             {
-                dropdown.options.Add(new TMP_Dropdown.OptionData(clip.name));
-                
+                dropdown.options.Add(new TauntOptionData(taunt));
             }
-            ModBase.mls.LogError("Added clip " + clip.name + " to dropdowns");
+            ModBase.mls.LogError("Added clip " + taunt.Clip.name + " to dropdowns");
         }
 
         private void PlayAudio(int btnIdx)
@@ -67,7 +68,7 @@ namespace LCHideAndSeekMod.Taunts
             ModBase.mls.LogError("Trying to play audio of: " + btnIdx + " name: " + dropdowns[btnIdx].captionText.text);
 
             TMP_Dropdown dropdown = dropdowns[btnIdx];
-            TauntAudioHandler.PlayAudio(dropdown.options[dropdown.value].text);
+            TauntAudioHandler.PlayAudio((dropdown.options[dropdown.value] as TauntOptionData).Taunt);
         }
     }
 }
