@@ -38,7 +38,10 @@ namespace LCHideAndSeekMod.Taunts
 
         public void Toggle()
         {
-            this.Show(!shown);
+            if (!StartOfRound.Instance.inShipPhase)
+            {
+                this.Show(!shown);   
+            }
         }
 
         public void Show(bool toggleOn)
