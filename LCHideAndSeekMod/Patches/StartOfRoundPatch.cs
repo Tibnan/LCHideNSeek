@@ -5,12 +5,23 @@ using GameNetcodeStuff;
 using UnityEngine;
 using System;
 using LCHideAndSeekMod.Core.Configuration;
+using LCHideAndSeekMod.Taunts;
 
 namespace LCHideAndSeekMod.Patches
 {
     [HarmonyPatch(typeof(StartOfRound))]    
     internal class StartOfRoundPatch
     {
+        [HarmonyPatch(nameof(StartOfRound.StartGame))]
+        [HarmonyPrefix]
+        public static void SyncAudiosToClients()
+        {
+            if (NetworkManager.Singleton.IsServer)
+            {
+                TauntAudioHandler.SyncAudiosToClients();
+            }
+        }
+        
         [HarmonyPatch(nameof(StartOfRound.StartGame))]
         [HarmonyPostfix]
         public static void StartHNS(StartOfRound __instance)
