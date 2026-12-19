@@ -182,6 +182,12 @@ namespace LCHideAndSeekMod.Taunts
             }
         }
 
+        public static void Reset()
+        {
+            sessionTaunts.Clear();
+            audiosToSync = 0;
+        }
+
         #region Networking
         
         public static void ReceiveTauntAudio(ulong _, FastBufferReader reader)

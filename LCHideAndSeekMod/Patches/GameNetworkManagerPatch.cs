@@ -3,6 +3,7 @@ using HarmonyLib;
 using LCHideAndSeekMod.Core;
 using LCHideAndSeekMod.Core.PlayerStats;
 using LCHideAndSeekMod.Core.Configuration;
+using LCHideAndSeekMod.Taunts;
 
 namespace LCHideAndSeekMod.Patches
 {
@@ -26,6 +27,7 @@ namespace LCHideAndSeekMod.Patches
             PlayerStatManager.Instance = null;
             ConfigProcessor.Reset();
             PlayerStatManager.Reset();
+            TauntAudioHandler.Reset();
             HNSValues.FirstWeaponReceived = false;
         }
     }
