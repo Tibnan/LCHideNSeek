@@ -76,20 +76,33 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "DisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.DisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "UnDisguiseClient", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.UnDisguiseClient));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientLockDisguiseRotation));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ClientPlayTaunt));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceiveTauntAudio", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ReceiveTauntAudio));
             }
 
-            CacheCustomAudios();
             EditControls();
+            
+            if (NetworkManager.Singleton.IsServer)
+            {
+                CacheCustomAudios();
+            }
+            else
+            {
+                ConfigProcessor.ServerConfigurationChanged += () =>
+                {
+                    CacheCustomAudios();
+                    ChangeControls();
+                    BeginTauntSyncToServer();
+                };
+            }
             
             if (ConfigProcessor.Config.DisplayWarning)
             {
                 HUDManager.Instance.DisplayTip("Caution", string.Format("Playing Hide n Seek. Several core gameplay features disabled.\nVersion: {0}", ModBase.Version));
             }
 
-            BeginTauntSyncToServer();
+            
             /*
              * 0-Orange suit
              * 1-Green suit
@@ -196,12 +209,15 @@ namespace LCHideAndSeekMod.Patches
 
         private static void CacheCustomAudios()
         {
-            TauntAudioHandler.AddOwnTaunts();
+            if (ConfigProcessor.Config.UseCustomTaunts)
+            {
+                TauntAudioHandler.AddOwnTaunts();   
+            }
         }
 
         private static void BeginTauntSyncToServer()
         {
-            if (!NetworkManager.Singleton.IsServer)
+            if (!NetworkManager.Singleton.IsServer && ConfigProcessor.Config.UseCustomTaunts)
             {
                 TauntAudioHandler.SyncAudiosToServer();
             }
@@ -225,8 +241,15 @@ namespace LCHideAndSeekMod.Patches
 
                     var tauntAction = map.AddAction("Taunt", InputActionType.Button);
                     tauntAction.AddBinding("<Keyboard>/x");
-                    tauntAction.performed += ToggleTauntMenu;
-                    //tauntAction.performed += PlayTauntAudio;
+
+                    /*if (ConfigProcessor.Config.UseCustomTaunts)
+                    {
+                        tauntAction.performed += ToggleTauntMenu;
+                    }
+                    else tauntAction.performed += PlayTauntAudio;*/
+
+                    //tauntAction.performed += ToggleTauntMenu;
+                    tauntAction.performed += PlayTauntAudio;
                 }
                 catch (System.Exception ex)
                 {
@@ -239,6 +262,24 @@ namespace LCHideAndSeekMod.Patches
                 
                 controlsAdded = true;
             }
+        }
+
+        private static void ChangeControls()
+        {
+            var map = IngamePlayerSettings.Instance.playerInput.actions.FindActionMap("Movement", false);
+            map.Disable();
+
+            var tauntAction = map.FindAction("Taunt");
+            tauntAction.performed -= PlayTauntAudio;
+            tauntAction.performed -= ToggleTauntMenu;
+
+            if (ConfigProcessor.Config.UseCustomTaunts)
+            {
+                tauntAction.performed += ToggleTauntMenu;
+            }
+            else tauntAction.performed += PlayTauntAudio;
+            
+            map.Enable();
         }
 
         [HarmonyPatch("BeginGrabObject")]

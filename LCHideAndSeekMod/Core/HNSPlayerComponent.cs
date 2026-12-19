@@ -267,7 +267,7 @@ namespace LCHideAndSeekMod.Core
                 writer.WriteValueSafe(tauntIdx);
                 if (NetworkManager.Singleton.IsServer)
                 {
-                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", writer, NetworkDelivery.Reliable);
                     PlayTaunt(tauntIdx);
                 }
                 else
@@ -367,7 +367,7 @@ namespace LCHideAndSeekMod.Core
             writer.WriteValueSafe(playerID);
             writer.WriteValueSafe(tauntIdx);
             
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", writer, NetworkDelivery.Reliable);
             
             StartOfRound.Instance.allPlayerScripts[playerID].AsHNSPlayer().PlayTaunt(tauntIdx);
         }

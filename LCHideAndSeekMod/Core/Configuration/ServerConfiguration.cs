@@ -23,6 +23,7 @@ namespace LCHideAndSeekMod.Core.Configuration
         private bool statsEnabled;
         private bool disguiseEnabled;
         private bool teleportToEntrance;
+        private bool enableCustomTaunts;
         
         private int doorHitsRequired;
 
@@ -63,7 +64,8 @@ namespace LCHideAndSeekMod.Core.Configuration
                                    bool disguiseEnabled = true,
                                    bool teleportToEntrance = true,
                                    MineSpawnAmount mineAmount = MineSpawnAmount.SlightlyMore,
-                                   ScrapSpawnAmount scrapAmount = ScrapSpawnAmount.SlightlyMore)
+                                   ScrapSpawnAmount scrapAmount = ScrapSpawnAmount.SlightlyMore,
+                                   bool enableCustomTaunts = true)
         {
             this.startShipEarly = startShipEarly;
             this.canSeekerDie = canSeekerDie;
@@ -82,6 +84,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             this.teleportToEntrance = teleportToEntrance;
             this.mineAmount = mineAmount;
             this.scrapAmount = scrapAmount;
+            this.enableCustomTaunts = enableCustomTaunts;
         }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -103,6 +106,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             serializer.SerializeValue(ref teleportToEntrance);
             serializer.SerializeValue(ref mineAmount);
             serializer.SerializeValue(ref scrapAmount);
+            serializer.SerializeValue(ref enableCustomTaunts);
         }
 
         public override string ToString()
@@ -123,7 +127,8 @@ namespace LCHideAndSeekMod.Core.Configuration
                                  "DisguiseEnabled: {13}\n" +
                                  "TpToEntrance: {14}\n" +
                                  "MineAmount: {15}\n" +
-                                 "ScrapAmount: {16}", this.startShipEarly,
+                                 "ScrapAmount: {16}\n" +
+                                 "CustomTaunts: {17}", this.startShipEarly,
                                                        this.canSeekerDie, 
                                                        this.letSeekerSwitchCam,
                                                        this.useCustomSuits,
@@ -139,12 +144,13 @@ namespace LCHideAndSeekMod.Core.Configuration
                                                        this.disguiseEnabled,
                                                        this.teleportToEntrance,
                                                        this.mineAmount,
-                                                       this.scrapAmount);
+                                                       this.scrapAmount,
+                                                       this.enableCustomTaunts);
         }
 
         public int NetworkSize
         {
-            get { return sizeof(bool) * 10 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2 + sizeof(MineSpawnAmount) + sizeof(ScrapSpawnAmount); }
+            get { return sizeof(bool) * 11 + sizeof(int) + sizeof(SeekerWeapon) + sizeof(GamemodeOption) + sizeof(Suit) * 2 + sizeof(MineSpawnAmount) + sizeof(ScrapSpawnAmount); }
         }
 
         public bool StartShipEarly
@@ -347,6 +353,18 @@ namespace LCHideAndSeekMod.Core.Configuration
                 if (CanChangeSetting())
                 {
                     this.scrapAmount = value;
+                }
+            }
+        }
+
+        public bool EnableCustomTaunts
+        {
+            get { return enableCustomTaunts; }
+            set
+            {
+                if (CanChangeSetting())
+                {
+                    this.enableCustomTaunts = value;
                 }
             }
         }

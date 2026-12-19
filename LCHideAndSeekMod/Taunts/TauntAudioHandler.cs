@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using GameNetcodeStuff;
 using LCHideAndSeekMod.Core;
+using LCHideAndSeekMod.Core.Configuration;
 using LCHideAndSeekMod.Extensions;
 using LCHideAndSeekMod.Taunts.Components;
 using Microsoft.Win32.SafeHandles;
@@ -20,7 +21,8 @@ namespace LCHideAndSeekMod.Taunts
     public static class TauntAudioHandler
     {
         private static int audiosToSync = 0;
-        
+
+        private static bool audiosCached = false;
         private static bool loaded = false;
         private static bool audiosSynced = false;
         private static List<AudioClip> localAudios = new List<AudioClip>();
@@ -30,36 +32,39 @@ namespace LCHideAndSeekMod.Taunts
 
         public static void LoadLocalAudios()
         {
-            if (!loaded)
+            if (ConfigProcessor.Config.UseCustomTaunts)
             {
-                ModBase.mls.LogError("Loading Taunts");
-                string path = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "Taunts");
-                ModBase.mls.LogError("Loading from: " + path);
-
-                string[] files = Directory.GetFiles(path);
-
-                foreach (string file in files)
+                if (!loaded)
                 {
-                    string ext = Path.GetExtension(file).ToLowerInvariant();
-                    
-                    AudioType type = AudioType.UNKNOWN;
-                    switch (ext)
-                    {
-                        case ".wav":
-                        {
-                            type = AudioType.WAV;
-                            break;
-                        }
-                        case ".mp3":
-                        {
-                            type = AudioType.MPEG;
-                            break;
-                        }
-                    }
+                    ModBase.mls.LogError("Loading Taunts");
+                    string path = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "Taunts");
+                    ModBase.mls.LogError("Loading from: " + path);
 
-                    ModBase.Instance.StartCoroutine(GetAudio(file, type));
+                    string[] files = Directory.GetFiles(path);
+
+                    foreach (string file in files)
+                    {
+                        string ext = Path.GetExtension(file).ToLowerInvariant();
+                    
+                        AudioType type = AudioType.UNKNOWN;
+                        switch (ext)
+                        {
+                            case ".wav":
+                            {
+                                type = AudioType.WAV;
+                                break;
+                            }
+                            case ".mp3":
+                            {
+                                type = AudioType.MPEG;
+                                break;
+                            }
+                        }
+
+                        ModBase.Instance.StartCoroutine(GetAudio(file, type));
+                    }
+                    loaded = true;
                 }
-                loaded = true;
             }
         }
 
@@ -91,9 +96,14 @@ namespace LCHideAndSeekMod.Taunts
 
         public static void AddOwnTaunts()
         {
-            foreach (AudioClip clip in localAudios)
+            if (!audiosCached)
             {
-                AddSessionTaunt(GameNetworkManager.Instance.localPlayerController.playerClientId, clip);
+                foreach (AudioClip clip in localAudios)
+                {
+                    AddSessionTaunt(GameNetworkManager.Instance.localPlayerController.playerClientId, clip);
+                }
+
+                audiosCached = true;
             }
         }
 
@@ -185,6 +195,8 @@ namespace LCHideAndSeekMod.Taunts
         public static void Reset()
         {
             sessionTaunts.Clear();
+            audiosSynced = false;
+            audiosCached = false;
             audiosToSync = 0;
         }
 
