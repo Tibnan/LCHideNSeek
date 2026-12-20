@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using GameNetcodeStuff;
 using LCHideAndSeekMod.Extensions;
+using LCHideAndSeekMod.Taunts.Components;
 using MoreCompany.Cosmetics;
 using Unity.Collections;
 using Unity.Netcode;
@@ -250,6 +251,12 @@ namespace LCHideAndSeekMod.Core
             return clips;
         }
 
+        public void PlayTaunt(SessionSyncedTaunt taunt)
+        {
+            ModBase.mls.LogError(String.Format("Playing {0} from {1} on {2}", taunt.Clip.name, taunt.OriginPlayerUsername, this.player.playerUsername));
+            this.disguiseTauntAudio.PlayOneShot(taunt.Clip);
+        } 
+
         public void PlayRandomTaunt()
         {
             if (this.DisguiseHasAudio && !this.disguiseTauntAudio.isPlaying)
@@ -260,7 +267,7 @@ namespace LCHideAndSeekMod.Core
                 writer.WriteValueSafe(tauntIdx);
                 if (NetworkManager.Singleton.IsServer)
                 {
-                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+                    NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", writer, NetworkDelivery.Reliable);
                     PlayTaunt(tauntIdx);
                 }
                 else
@@ -360,7 +367,7 @@ namespace LCHideAndSeekMod.Core
             writer.WriteValueSafe(playerID);
             writer.WriteValueSafe(tauntIdx);
             
-            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayTaunt", writer, NetworkDelivery.Reliable);
+            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessageToAll("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", writer, NetworkDelivery.Reliable);
             
             StartOfRound.Instance.allPlayerScripts[playerID].AsHNSPlayer().PlayTaunt(tauntIdx);
         }

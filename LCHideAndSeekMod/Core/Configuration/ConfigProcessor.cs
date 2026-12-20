@@ -1,8 +1,10 @@
-﻿using LethalConfig;
+﻿using System;
+using LethalConfig;
 using LethalConfig.ConfigItems;
 using System.Collections;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Remoting.Channels;
 using BepInEx.Configuration;
 using LCHideAndSeekMod.Enums;
@@ -23,6 +25,8 @@ namespace LCHideAndSeekMod.Core.Configuration
         public static ConfigProcessor Config;
 
         private static Coroutine networkSyncCoroutine = null;
+
+        public static event Action ServerConfigurationChanged; 
 
         public static void AddConfigItems()
         {
@@ -162,12 +166,19 @@ namespace LCHideAndSeekMod.Core.Configuration
                 ConfigProcessor.Config.StartDelayedSync();
             };
 
+            var customTauntsConfig = ModConfig.Bind<bool>("Gameplay", "Custom Taunt Audios", true, "Whether to use the new custom taunt system.\nThis enables the network synchronization of custom audio files from your computer with all clients. The networked audio files never get saved on others' computers, they are kept in memory for the duration of the session. Changing this setting requires a game restart to take effect.");
+            customTauntsConfig.SettingChanged += (sender, args) =>
+            {
+                Config.ServerConfig.EnableCustomTaunts = customTauntsConfig.Value;
+                ConfigProcessor.Config.StartDelayedSync();
+            };
+
             Config = new ConfigProcessor
             {
                 clientConfig = new ClientConfiguration(UIShowConfig.Value, displayWarn.Value, alwaysShowClock.Value, quickRefreshClock.Value, endOfGameUIConfig.Value),
-                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value),
+                serverConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value, customTauntsConfig.Value),
 
-                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value)
+                ownConfig = new ServerConfiguration(leaveConfig.Value, seekerDeathConfig.Value, seekerCamSwitchConfig.Value, useCustomClothes.Value, spawnTPMineConfig.Value, chanceBasedSeekerConfig.Value, doorLockConfig.Value, doorHitConfig.Value, seekerWeaponConfig.Value, gamemodeConfig.Value, seekerSuitConfig.Value, hiderSuitConfig.Value, statConfig.Value, disguiseConfig.Value, tpToEntranceConfig.Value, mineSpawnConfig.Value, scrapSpawnConfig.Value, customTauntsConfig.Value)
             };
 
             BoolCheckBoxConfigItem leaveEarly = new BoolCheckBoxConfigItem(leaveConfig, false);
@@ -184,6 +195,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             BoolCheckBoxConfigItem stats = new BoolCheckBoxConfigItem(statConfig, false);
             BoolCheckBoxConfigItem disguising = new BoolCheckBoxConfigItem(disguiseConfig, false);
             BoolCheckBoxConfigItem tp = new BoolCheckBoxConfigItem(tpToEntranceConfig, false);
+            BoolCheckBoxConfigItem customTaunts = new BoolCheckBoxConfigItem(customTauntsConfig, true);
 
             EnumDropDownConfigItem<Suit> seekerSuitSelector = new EnumDropDownConfigItem<Suit>(seekerSuitConfig, false);
             EnumDropDownConfigItem<Suit> hiderSuitSelector = new EnumDropDownConfigItem<Suit>(hiderSuitConfig, false);
@@ -217,6 +229,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             LethalConfigManager.AddConfigItem(tp);
             LethalConfigManager.AddConfigItem(mineAmountSelector);
             LethalConfigManager.AddConfigItem(scrapAmountSelector);
+            LethalConfigManager.AddConfigItem(customTaunts);
         }
 
         public ref ClientConfiguration ClientConfig
@@ -248,7 +261,7 @@ namespace LCHideAndSeekMod.Core.Configuration
         public IEnumerator TransferConfigTo(ulong clientId)
         {
             yield return new WaitForSeconds(1f);
-            ModBase.mls.LogInfo("TRANSFERING CONFIG TO: " + clientId);
+            ModBase.mls.LogInfo("TRANSFERRING CONFIG TO: " + clientId);
             ModBase.mls.LogInfo(this.serverConfig.ToString());
 
             FastBufferWriter writer = new FastBufferWriter(this.serverConfig.NetworkSize, Unity.Collections.Allocator.Temp, -1);
@@ -280,6 +293,7 @@ namespace LCHideAndSeekMod.Core.Configuration
             ModBase.mls.LogInfo(config.ToString());
 
             ConfigProcessor.Config.ServerConfig = config;
+            ServerConfigurationChanged?.Invoke();
         }
 
         public static void Reset()
@@ -418,6 +432,12 @@ namespace LCHideAndSeekMod.Core.Configuration
         {
             get { return this.serverConfig.ScrapAmount; }
             set { this.serverConfig.ScrapAmount = value; }
+        }
+
+        public bool UseCustomTaunts
+        {
+            get { return serverConfig.EnableCustomTaunts; }
+            set { this.serverConfig.EnableCustomTaunts = value; }
         }
     }
 }
