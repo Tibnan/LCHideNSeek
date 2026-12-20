@@ -214,7 +214,7 @@ namespace LCHideAndSeekMod.Patches
         {
             if (!NetworkManager.Singleton.IsServer && ConfigProcessor.Config.UseCustomTaunts)
             {
-                TauntAudioHandler.SyncAudiosToServer();
+                ModBase.Instance.StartCoroutine(TauntAudioHandler.SyncAudiosToServer());
             }
         }
 
@@ -257,7 +257,7 @@ namespace LCHideAndSeekMod.Patches
             }
         }
 
-        private static void RunInitSyncTasks()
+        public static void RunInitSyncTasks()
         {
             CacheCustomAudios();
             EditControls();

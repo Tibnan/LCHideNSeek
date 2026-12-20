@@ -4,17 +4,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using GameNetcodeStuff;
-using LCHideAndSeekMod.Core;
 using LCHideAndSeekMod.Core.Configuration;
 using LCHideAndSeekMod.Extensions;
 using LCHideAndSeekMod.Taunts.Components;
-using Microsoft.Win32.SafeHandles;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.PlayerLoop;
 
 namespace LCHideAndSeekMod.Taunts
 {
@@ -27,6 +23,7 @@ namespace LCHideAndSeekMod.Taunts
         private static bool audiosSynced = false;
         private static List<AudioClip> localAudios = new List<AudioClip>();
         private static Dictionary<ulong, List<SessionSyncedTaunt>> sessionTaunts = new Dictionary<ulong, List<SessionSyncedTaunt>>();
+        private static Dictionary<ulong, int> incomingSyncCounts = new Dictionary<ulong, int>();
 
         public static event Action<SessionSyncedTaunt> ClipAdded;
 
@@ -125,7 +122,7 @@ namespace LCHideAndSeekMod.Taunts
             }
         }
 
-        public static void SyncAudiosToServer()
+        public static IEnumerator SyncAudiosToServer()
         {
             ModBase.mls.LogError("Beginning sync to server with " + localAudios.Count + " audios");
 
@@ -163,10 +160,11 @@ namespace LCHideAndSeekMod.Taunts
                 }
                 
                 NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerReceiveTauntAudio", 0UL, writer, NetworkDelivery.ReliableFragmentedSequenced);
+                yield return new WaitForSeconds(1.5F);
             }
         }
 
-        public static void SyncAudiosToClients()
+        public static IEnumerator SyncAudiosToClients()
         {
             if (!audiosSynced)
             {
@@ -191,6 +189,7 @@ namespace LCHideAndSeekMod.Taunts
                         foreach (SessionSyncedTaunt taunt in kvp.Value)
                         {
                             SyncAudioToClient(player, taunt);
+                            yield return new WaitForSeconds(1.5F);
                         }
                     }
                 }
@@ -202,14 +201,25 @@ namespace LCHideAndSeekMod.Taunts
         public static void Reset()
         {
             sessionTaunts.Clear();
+            incomingSyncCounts.Clear();
             audiosSynced = false;
             audiosCached = false;
             audiosToSync = 0;
         }
 
+        public static void SubtractIncomingAudioCount(ulong player)
+        {
+            if (incomingSyncCounts.TryGetValue(player, out int count))
+            {
+                audiosToSync -= count;
+                incomingSyncCounts.Remove(player);
+                UpdateSyncOverlay();
+            }
+        }
+
         #region Networking
         
-        public static void ReceiveTauntAudio(ulong _, FastBufferReader reader)
+        public static void ReceiveTauntAudio(ulong networkSender, FastBufferReader reader)
         {
             reader.ReadValueSafe<ulong>(out ulong sender);
             reader.ReadValueSafe<int>(out int samples);
@@ -239,12 +249,18 @@ namespace LCHideAndSeekMod.Taunts
             AddSessionTaunt(sender, clip);
             
             audiosToSync--;
+            if (--incomingSyncCounts[networkSender] == 0)
+            {
+                incomingSyncCounts.Remove(networkSender);
+            }
+            
             UpdateSyncOverlay();
         }
 
-        public static void ReceiveTauntAudioCount(ulong _, FastBufferReader reader)
+        public static void ReceiveTauntAudioCount(ulong sender, FastBufferReader reader)
         {
             reader.ReadValueSafe<int>(out int audioCount);
+            incomingSyncCounts.Add(sender, audioCount);
             ModBase.mls.LogError("Received that " + audioCount + " audios will be synced");
             audiosToSync += audioCount;
             

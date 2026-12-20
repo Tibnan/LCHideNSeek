@@ -29,6 +29,7 @@ namespace LCHideAndSeekMod.Patches
             PlayerStatManager.Reset();
             TauntAudioHandler.Reset();
             HNSValues.FirstWeaponReceived = false;
+            ConfigProcessor.ServerConfigurationChanged -= PlayerControllerBPatch.RunInitSyncTasks;
         }
     }
 }

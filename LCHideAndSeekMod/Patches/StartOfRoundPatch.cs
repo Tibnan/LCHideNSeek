@@ -18,7 +18,7 @@ namespace LCHideAndSeekMod.Patches
         {
             if (NetworkManager.Singleton.IsServer)
             {
-                TauntAudioHandler.SyncAudiosToClients();
+                ModBase.Instance.StartCoroutine(TauntAudioHandler.SyncAudiosToClients());
             }
         }
         
@@ -101,6 +101,13 @@ namespace LCHideAndSeekMod.Patches
             {
                 GameNetworkManager.Instance.StartCoroutine(ConfigProcessor.Config.TransferConfigTo(clientId));
             }
+        }
+
+        [HarmonyPatch(nameof(StartOfRound.OnClientDisconnect))]
+        [HarmonyPostfix]
+        public static void SubtractRemainingSyncCount(ref ulong clientId)
+        {
+            TauntAudioHandler.SubtractIncomingAudioCount(clientId);
         }
     }
 }

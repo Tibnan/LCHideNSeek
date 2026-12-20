@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LCHideAndSeekMod.Taunts.Components;
@@ -34,6 +35,11 @@ namespace LCHideAndSeekMod.Taunts
 
             this.Show(false);
             instance = this;
+        }
+
+        public void OnDestroy()
+        {
+            TauntAudioHandler.ClipAdded -= AddAudioOption;
         }
 
         public void Toggle()
