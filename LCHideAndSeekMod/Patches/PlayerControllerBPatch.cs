@@ -32,11 +32,11 @@ namespace LCHideAndSeekMod.Patches
 
             GameObject tauntMenu = GameObject.Instantiate<GameObject>(ModBase.TauntMenuPrefab);
             tauntMenu.AddComponent<TauntMenuScript>();
-
+            
+            __instance.gameObject.AddComponent<TauntSyncOverlay>();
+            
             if (NetworkManager.Singleton.IsServer)
             {
-                __instance.gameObject.AddComponent<TauntSyncOverlay>();
-                
                 MethodInfo info = typeof(StartOfRound).GetMethod("SpawnUnlockable", BindingFlags.NonPublic | BindingFlags.Instance);
                 for (int i = 1; i < 8; i++)
                 {
@@ -56,7 +56,7 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerLockDisguiseRot", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerLockDisguiseRotation));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ServerPlayTaunt));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerReceiveTauntAudio", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ReceiveTauntAudio));
-                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerReceiveTauntAudioCount", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ServerReceiveTauntAudioCount));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ReceiveTauntAudioCount", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ReceiveTauntAudioCount));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ServerReceiveTauntPlayRequest", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ServerReceiveTauntPlayRequest));
             }
             else
@@ -79,6 +79,7 @@ namespace LCHideAndSeekMod.Patches
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayRandomTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(HNSPlayerComponent.ClientPlayTaunt));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientPlayTaunt", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ClientPlayTaunt));
                 NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ClientReceiveTauntAudio", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ReceiveTauntAudio));
+                NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler("Tibnan.hnsmod_" + "ReceiveTauntAudioCount", new CustomMessagingManager.HandleNamedMessageDelegate(TauntAudioHandler.ReceiveTauntAudioCount));
             }
             
             if (NetworkManager.Singleton.IsServer)

@@ -133,7 +133,7 @@ namespace LCHideAndSeekMod.Taunts
             {
                 w.WriteValueSafe(localAudios.Count);
                 
-                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerReceiveTauntAudioCount", 0UL, w, NetworkDelivery.Reliable);
+                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ReceiveTauntAudioCount", 0UL, w, NetworkDelivery.Reliable);
             }
             
             foreach (AudioClip clip in localAudios)
@@ -181,6 +181,13 @@ namespace LCHideAndSeekMod.Taunts
                     foreach (var kvp in dict)
                     {
                         ModBase.mls.LogError("Player " + kvp.Key + "'s audios...");
+                        
+                        using (FastBufferWriter w = new FastBufferWriter(sizeof(int), Allocator.Temp, -1)) 
+                        { 
+                            w.WriteValueSafe(kvp.Value.Count); 
+                            NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ReceiveTauntAudioCount", player, w, NetworkDelivery.Reliable); 
+                        }
+                        
                         foreach (SessionSyncedTaunt taunt in kvp.Value)
                         {
                             SyncAudioToClient(player, taunt);
@@ -235,7 +242,7 @@ namespace LCHideAndSeekMod.Taunts
             UpdateSyncOverlay();
         }
 
-        public static void ServerReceiveTauntAudioCount(ulong _, FastBufferReader reader)
+        public static void ReceiveTauntAudioCount(ulong _, FastBufferReader reader)
         {
             reader.ReadValueSafe<int>(out int audioCount);
             ModBase.mls.LogError("Received that " + audioCount + " audios will be synced");
@@ -271,7 +278,7 @@ namespace LCHideAndSeekMod.Taunts
             {
                 w.WriteValueSafe(localAudios.Count);
                 
-                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ServerReceiveTauntAudioCount", 0UL, w, NetworkDelivery.Reliable);
+                NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage("Tibnan.hnsmod_" + "ReceiveTauntAudioCount", player, w, NetworkDelivery.Reliable);
             }*/
 
             AudioClip clip = taunt.Clip;
@@ -311,7 +318,7 @@ namespace LCHideAndSeekMod.Taunts
             if (audiosToSync > 0)
             {
                 ModBase.mls.LogError("There are " + audiosToSync + " more audios to be synced");
-                overlay.Show(String.Format("<color=red>Syncing {0} more taunts with clients...</color>", audiosToSync));
+                overlay.Show(String.Format("<color=red>Synchronizing {0} more taunts...</color>", audiosToSync));
             }
             else
             {
